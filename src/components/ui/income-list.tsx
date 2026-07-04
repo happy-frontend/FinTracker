@@ -5,23 +5,25 @@ import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { DateRange } from "@/components/ui/date-filter";
-import { Edit2, Trash2, X, Receipt, CheckCircle2, AlertCircle, Clock } from "lucide-react";
+import { Edit2, Trash2, X, Receipt, CheckCircle2, AlertCircle, Clock, Copy } from "lucide-react";
 import { toast } from "sonner";
 
 type IncomeRecord = {
     id: string;
     date: string;
-    caterer?: string;
-    palace?: string;
-    caterer_place?: string;
+    caterer?: string | null;
+    palace?: string | null;
+    caterer_place?: string | null;
     booking_amount: number;
     amount_received: number;
     payment_status: string;
+    no_of_waiters?: number | null;
+    labour_cost?: number | null;
+    transport_cost?: number | null;
 };
 
-export function IncomeList({ refreshTrigger, dateRange, onStatusChange }: { refreshTrigger: number, dateRange?: DateRange, onStatusChange?: () => void }) {
+export function IncomeList({ refreshTrigger, dateRange, onStatusChange, searchQuery = "" }: { refreshTrigger: number, dateRange?: DateRange, onStatusChange?: () => void, searchQuery?: string }) {
     const [incomes, setIncomes] = useState<IncomeRecord[]>([]);
-    const [loading, setLoading] = useState(true);
     const [editingIncome, setEditingIncome] = useState<IncomeRecord | null>(null);
 
     // Form state for editing
@@ -36,7 +38,6 @@ export function IncomeList({ refreshTrigger, dateRange, onStatusChange }: { refr
     const [isSaving, setIsSaving] = useState(false);
 
     const loadIncomes = useCallback(async () => {
-        setLoading(true);
         let query = supabase
             .from("income")
             .select("*")
@@ -53,7 +54,6 @@ export function IncomeList({ refreshTrigger, dateRange, onStatusChange }: { refr
         } else {
             setIncomes(data || []);
         }
-        setLoading(false);
     }, [dateRange]);
 
     useEffect(() => {
@@ -75,6 +75,35 @@ export function IncomeList({ refreshTrigger, dateRange, onStatusChange }: { refr
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : String(error);
             toast.error("Error deleting record: " + message);
+        }
+    };
+
+    const handleCopy = async (inc: IncomeRecord) => {
+        try {
+            const payload = {
+                date: inc.date,
+                caterer: inc.caterer || "",
+                palace: inc.palace || "",
+                booking_amount: inc.booking_amount,
+                amount_received: inc.amount_received,
+                payment_status: inc.payment_status || "Pending"
+            };
+
+            const { data, error } = await supabase
+                .from("income")
+                .insert([payload])
+                .select();
+
+            if (error) throw error;
+
+            if (data && data[0]) {
+                toast.success("Booking record duplicated successfully");
+                if (onStatusChange) onStatusChange();
+                else loadIncomes();
+            }
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            toast.error("Error duplicating record: " + message);
         }
     };
 
@@ -150,93 +179,122 @@ export function IncomeList({ refreshTrigger, dateRange, onStatusChange }: { refr
     const inputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg px-4 py-2 text-on-surface font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
     const labelClasses = "block text-[10px] font-bold text-on-surface-variant/60 uppercase tracking-[0.1em] mb-1.5 px-0.5";
 
-    if (loading && incomes.length === 0) {
-        return <div className="p-12 text-center text-on-surface-variant/40 animate-pulse font-display italic">Auditing financial records...</div>;
-    }
-
     if (incomes.length === 0) {
         return <div className="p-12 text-center text-on-surface-variant/40 italic font-medium">No recorded transactions found for this period.</div>;
     }
 
+    const filteredIncomes = incomes.filter(inc => {
+        if (!searchQuery) return true;
+        const query = searchQuery.toLowerCase();
+        
+        const caterer = (inc.caterer || "").toLowerCase();
+        const palace = (inc.palace || "").toLowerCase();
+        const status = (inc.payment_status || "").toLowerCase();
+        const waiters = inc.no_of_waiters ? `${inc.no_of_waiters} waiters` : "";
+        const waitersRaw = inc.no_of_waiters?.toString() || "";
+        
+        return caterer.includes(query) || 
+               palace.includes(query) || 
+               status.includes(query) ||
+               waiters.includes(query) ||
+               waitersRaw.includes(query);
+    });
+
     return (
         <div className="relative">
-            <table className="w-full text-left border-collapse">
-                <thead className="bg-surface-container-lowest sticky top-0 z-10">
-                    <tr className="border-b border-outline-variant/10">
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Date</th>
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Caterer & Venue</th>
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Booking Amount</th>
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Received</th>
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Balance</th>
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-center">Status</th>
-                         <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right"></th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant/5">
-                    {incomes.map((inc) => {
-                        const pending = inc.booking_amount - inc.amount_received;
-                        return (
-                            <tr key={inc.id} className="group hover:bg-surface-container-low/40 transition-all duration-300">
-                                <td className="px-8 py-6 whitespace-nowrap text-sm font-medium text-on-surface-variant">
-                                    {format(new Date(inc.date), "dd MMM yyyy")}
-                                </td>
-                                <td className="px-8 py-6">
-                                    <div className="flex flex-col">
-                                        <span className="text-sm font-display font-bold text-primary group-hover:translate-x-1 transition-transform duration-300">
-                                            {inc.caterer || "Unnamed Caterer"}
-                                        </span>
-                                        <span className="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/40 mt-1 flex items-center gap-1.5">
-                                            <div className="w-1 h-1 rounded-full bg-primary/20"></div>
-                                            {inc.palace || "Unknown Palace"}
-                                        </span>
-                                    </div>
-                                </td>
-                                <td className="px-8 py-6 text-right text-sm font-bold text-primary font-display">
-                                    ₹{inc.booking_amount.toLocaleString()}
-                                </td>
-                                <td className="px-8 py-6 text-right text-sm font-bold text-success font-display">
-                                    ₹{inc.amount_received.toLocaleString()}
-                                </td>
-                                <td className={cn("px-8 py-6 text-right text-sm font-bold font-display", pending > 0 ? "text-error/60" : "text-on-surface-variant/30")}>
-                                    {pending > 0 ? `₹${pending.toLocaleString()}` : "Settled"}
-                                </td>
-                                <td className="px-8 py-6 text-center">
-                                    <span
-                                        className={cn(
-                                            "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-[0.1em] border transition-all duration-300",
-                                            inc.payment_status === "Done" && "bg-success-container/30 text-success border-success/10",
-                                            inc.payment_status === "Partial Payment" && "bg-secondary-container/30 text-on-secondary-container border-secondary/10",
-                                            inc.payment_status === "Pending" && "bg-error-container/20 text-error/70 border-error/10"
-                                        )}
-                                    >
-                                        {inc.payment_status === "Done" ? <CheckCircle2 className="w-3 h-3" /> : 
-                                         inc.payment_status === "Partial Payment" ? <Clock className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
-                                        {inc.payment_status}
-                                    </span>
-                                </td>
-                                <td className="px-8 py-6 text-right">
-                                    <div className="flex items-center justify-end gap-2">
-                                        <button 
-                                            onClick={() => handleEditClick(inc)}
-                                            className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
-                                            title="Edit Records"
-                                        >
-                                            <Edit2 className="w-4 h-4" />
-                                        </button>
-                                        <button 
-                                            onClick={() => handleDelete(inc.id)}
-                                            className="p-2 text-on-surface-variant/30 hover:text-error hover:bg-error-container/20 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
-                                            title="Purge Record"
-                                        >
-                                            <Trash2 className="w-4 h-4" />
-                                        </button>
-                                    </div>
-                                </td>
+
+            {filteredIncomes.length === 0 ? (
+                <div className="p-12 text-center text-on-surface-variant/40 italic font-medium flex-1 flex items-center justify-center">
+                    No matching bookings found for &quot;{searchQuery}&quot;.
+                </div>
+            ) : (
+                <div className="flex-1 overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                        <thead className="bg-surface-container-lowest sticky top-0 z-10">
+                            <tr className="border-b border-outline-variant/10">
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Date</th>
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Caterer & Venue</th>
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Booking Amount</th>
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Received</th>
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Balance</th>
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-center">Status</th>
+                                 <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right"></th>
                             </tr>
-                        );
-                    })}
-                </tbody>
-            </table>
+                        </thead>
+                        <tbody className="divide-y divide-outline-variant/5">
+                            {filteredIncomes.map((inc) => {
+                                const pending = inc.booking_amount - inc.amount_received;
+                                return (
+                                    <tr key={inc.id} className="group hover:bg-surface-container-low/40 transition-all duration-300">
+                                        <td className="px-8 py-6 whitespace-nowrap text-sm font-medium text-on-surface-variant">
+                                            {format(new Date(inc.date), "dd MMM yyyy")}
+                                        </td>
+                                        <td className="px-8 py-6">
+                                            <div className="flex flex-col">
+                                                <span className="text-sm font-display font-bold text-primary group-hover:translate-x-1 transition-transform duration-300">
+                                                    {inc.caterer || "Unnamed Caterer"}
+                                                </span>
+                                                <span className="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/40 mt-1 flex items-center gap-1.5">
+                                                    <div className="w-1 h-1 rounded-full bg-primary/20"></div>
+                                                    {inc.palace || "Unknown Palace"}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td className="px-8 py-6 text-right text-sm font-bold text-primary font-display">
+                                            ₹{inc.booking_amount.toLocaleString()}
+                                        </td>
+                                        <td className="px-8 py-6 text-right text-sm font-bold text-success font-display">
+                                            ₹{inc.amount_received.toLocaleString()}
+                                        </td>
+                                        <td className={cn("px-8 py-6 text-right text-sm font-bold font-display", pending > 0 ? "text-error/60" : "text-on-surface-variant/30")}>
+                                            {pending > 0 ? `₹${pending.toLocaleString()}` : "Settled"}
+                                        </td>
+                                        <td className="px-8 py-6 text-center">
+                                            <span
+                                                className={cn(
+                                                    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-[0.1em] border transition-all duration-300",
+                                                    inc.payment_status === "Done" && "bg-success-container/30 text-success border-success/10",
+                                                    inc.payment_status === "Partial Payment" && "bg-secondary-container/30 text-on-secondary-container border-secondary/10",
+                                                    inc.payment_status === "Pending" && "bg-error-container/20 text-error/70 border-error/10"
+                                                )}
+                                            >
+                                                {inc.payment_status === "Done" ? <CheckCircle2 className="w-3 h-3" /> : 
+                                                 inc.payment_status === "Partial Payment" ? <Clock className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+                                                {inc.payment_status}
+                                            </span>
+                                        </td>
+                                        <td className="px-8 py-6 text-right">
+                                            <div className="flex items-center justify-end gap-2">
+                                                <button 
+                                                    onClick={() => handleEditClick(inc)}
+                                                    className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
+                                                    title="Edit Records"
+                                                >
+                                                    <Edit2 className="w-4 h-4" />
+                                                </button>
+                                                <button 
+                                                    onClick={() => handleCopy(inc)}
+                                                    className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
+                                                    title="Copy Record"
+                                                >
+                                                    <Copy className="w-4 h-4" />
+                                                </button>
+                                                <button 
+                                                    onClick={() => handleDelete(inc.id)}
+                                                    className="p-2 text-on-surface-variant/30 hover:text-error hover:bg-error-container/20 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
+                                                    title="Purge Record"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+            )}
 
             {/* SYSTEMATIC EDIT MODAL */}
             {editingIncome && (
@@ -342,7 +400,7 @@ export function IncomeList({ refreshTrigger, dateRange, onStatusChange }: { refr
                                     disabled={isSaving}
                                     className="btn-primary min-w-[180px] shadow-lg shadow-primary/20"
                                 >
-                                    {isSaving ? "Finalizing..." : "Authorize Entry"}
+                                    {isSaving ? "Finalizing..." : "Update Entry"}
                                 </button>
                             </div>
                         </form>

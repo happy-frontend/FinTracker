@@ -12,7 +12,8 @@ import {
     Briefcase,
     LogOut,
     Menu,
-    X
+    X,
+    UtensilsCrossed
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/login/actions";
@@ -22,6 +23,7 @@ const navigation = [
     { name: "Bookings", href: "/bookings", icon: Receipt },
     { name: "Income", href: "/income", icon: TrendingUp },
     { name: "Expenses", href: "/expenses", icon: TrendingDown },
+    { name: "Caterers", href: "/caterers", icon: UtensilsCrossed },
     { name: "Investments", href: "/investments", icon: Briefcase },
     { name: "Partners", href: "/partners", icon: Users },
 ];

@@ -11,6 +11,8 @@ import { PartnerSummary } from "@/components/ui/partner-summary";
 import { format } from "date-fns";
 import { TrendingUp, CreditCard, PieChart, Clock } from "lucide-react";
 
+import Link from "next/link";
+
 export default function DashboardPage() {
     const [metrics, setMetrics] = useState({
         totalRevenue: 0,
@@ -144,9 +146,10 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* Charts & Analytics Section */}
-            <div className="grid gap-8 lg:grid-cols-3">
-                <div className="lg:col-span-2 surface-paper p-8">
+            {/* Charts & Analytics Section: Reconfigured Layout */}
+            <div className="space-y-8">
+                {/* Full Width Timeline Chart */}
+                <div className="surface-paper p-8">
                     <div className="flex items-center justify-between mb-8">
                         <h2 className="text-2xl font-display font-bold text-primary">Income vs Expenses</h2>
                         <div className="h-0.5 flex-1 mx-8 bg-outline-variant/10"></div>
@@ -156,15 +159,27 @@ export default function DashboardPage() {
                     </div>
                 </div>
 
-                <div className="surface-paper p-8">
-                    <h2 className="text-2xl font-display font-bold text-primary mb-8 underline decoration-primary/10 underline-offset-8">Caterer Activity</h2>
-                    <div className="space-y-8">
-                        <div className="bg-surface-container-low/50 p-6 rounded-xl">
-                            <h3 className="text-xs font-bold uppercase tracking-widest text-on-surface-variant/50 mb-4">Caterer Distribution</h3>
-                            <CatererSummary dateRange={selectedRange} />
+                {/* Caterer Activity (col-span-2) and Partner Capital (col-span-1) */}
+                <div className="grid gap-8 lg:grid-cols-3">
+                    <div className="lg:col-span-2 surface-paper p-8 flex flex-col justify-between">
+                        <div>
+                            <div className="flex items-center justify-between mb-6">
+                                <h2 className="text-2xl font-display font-bold text-primary">Caterer Activity</h2>
+                                <Link href="/caterers" className="text-xs font-bold uppercase tracking-wider text-primary hover:text-primary-hover hover:underline transition-all flex items-center gap-1.5 cursor-pointer">
+                                    View Caterer Details &rarr;
+                                </Link>
+                            </div>
+                            <div className="bg-surface-container-low/50 p-6 rounded-xl">
+                                <h3 className="text-xs font-bold uppercase tracking-widest text-on-surface-variant/50 mb-4">Top Caterer Distribution</h3>
+                                <CatererSummary dateRange={selectedRange} limit={10} />
+                            </div>
                         </div>
+                    </div>
+
+                    <div className="surface-paper p-8">
+                        <h2 className="text-2xl font-display font-bold text-primary mb-6">Partner Capital</h2>
                         <div className="bg-surface-container-low/50 p-6 rounded-xl">
-                            <h3 className="text-xs font-bold uppercase tracking-widest text-on-surface-variant/50 mb-4">Partner Capital</h3>
+                            <h3 className="text-xs font-bold uppercase tracking-widest text-on-surface-variant/50 mb-4">Partner Capital Share</h3>
                             <PartnerSummary dateRange={selectedRange} />
                         </div>
                     </div>

@@ -14,7 +14,7 @@ type CatererSummaryData = {
     totalPending: number;
 };
 
-export function CatererSummary({ dateRange }: { dateRange: DateRange }) {
+export function CatererSummary({ dateRange, limit }: { dateRange: DateRange; limit?: number }) {
     const [data, setData] = useState<CatererSummaryData[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -60,13 +60,16 @@ export function CatererSummary({ dateRange }: { dateRange: DateRange }) {
             }
 
             // Sort by total amount descending
-            const sorted = Array.from(map.values()).sort((a, b) => b.totalAmount - a.totalAmount);
+            let sorted = Array.from(map.values()).sort((a, b) => b.totalAmount - a.totalAmount);
+            if (limit) {
+                sorted = sorted.slice(0, limit);
+            }
             setData(sorted);
             setLoading(false);
         }
 
         fetchSummary();
-    }, [dateRange]);
+    }, [dateRange, limit]);
 
     if (loading) {
         return <div className="p-8 text-center text-on-surface-variant/30 font-display italic animate-pulse">Auditing merchant performance...</div>;
@@ -113,15 +116,17 @@ export function CatererSummary({ dateRange }: { dateRange: DateRange }) {
                         </tr>
                     ))}
                 </tbody>
-                <tfoot className="bg-primary/5 font-display font-bold text-primary">
-                    <tr>
-                        <td className="px-6 py-4 text-[10px] uppercase tracking-widest opacity-40">Net Position</td>
-                        <td className="px-4 py-4 text-center">{totals.bookings}</td>
-                        <td className="px-4 py-4 text-right">₹{totals.amount.toLocaleString()}</td>
-                        <td className="px-4 py-4 text-right">₹{totals.paid.toLocaleString()}</td>
-                        <td className="px-4 py-4 text-right text-error/80">₹{totals.pending.toLocaleString()}</td>
-                    </tr>
-                </tfoot>
+                {!limit && (
+                    <tfoot className="bg-primary/5 font-display font-bold text-primary">
+                        <tr>
+                            <td className="px-6 py-4 text-[10px] uppercase tracking-widest opacity-40">Net Position</td>
+                            <td className="px-4 py-4 text-center">{totals.bookings}</td>
+                            <td className="px-4 py-4 text-right">₹{totals.amount.toLocaleString()}</td>
+                            <td className="px-4 py-4 text-right">₹{totals.paid.toLocaleString()}</td>
+                            <td className="px-4 py-4 text-right text-error/80">₹{totals.pending.toLocaleString()}</td>
+                        </tr>
+                    </tfoot>
+                )}
             </table>
         </div>
     );

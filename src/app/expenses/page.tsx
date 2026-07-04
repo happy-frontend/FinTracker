@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { ExpensesList } from "@/components/ui/expenses-list";
 import { DateFilter, DateRange } from "@/components/ui/date-filter";
-import { CreditCard, Calendar, Hash, IndianRupee, Activity, Truck } from "lucide-react";
+import { CreditCard, Calendar, Hash, IndianRupee, Activity, Truck, Search, X } from "lucide-react";
 import { format } from "date-fns";
 
 export default function ExpensesPage() {
     const [refreshList, setRefreshList] = useState(0);
+    const [searchQuery, setSearchQuery] = useState("");
     const [selectedRange, setSelectedRange] = useState<DateRange>({
         label: "All Time",
         startDate: null,
@@ -153,14 +154,32 @@ export default function ExpensesPage() {
             {/* List Container */}
             <div className="grid gap-8">
                 <div className="surface-paper overflow-hidden flex flex-col h-full lg:min-h-[calc(100vh-32rem)]">
-                    <div className="bg-primary/5 px-8 py-4 border-b border-outline-variant/10 flex items-center justify-between shrink-0">
+                    <div className="bg-primary/5 px-8 py-4 border-b border-outline-variant/10 flex flex-row items-center justify-between gap-4 shrink-0">
                         <h2 className="text-sm font-display font-bold uppercase tracking-[0.2em] text-primary/70 flex items-center gap-2">
                             <CreditCard className="w-4 h-4" />
                             Expense Records
                         </h2>
+                        <div className="relative max-w-xs w-full flex items-center bg-surface-container-low border border-outline-variant/30 rounded-lg px-3.5 py-1.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all duration-300">
+                            <Search className="w-4 h-4 text-on-surface-variant/50 mr-2 flex-shrink-0" />
+                            <input
+                                type="text"
+                                placeholder="Search expenses..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant/40 focus:outline-none"
+                            />
+                            {searchQuery && (
+                                <button 
+                                    onClick={() => setSearchQuery("")}
+                                    className="p-1 hover:bg-outline-variant/10 rounded-full text-on-surface-variant/50 hover:text-on-surface cursor-pointer ml-1"
+                                >
+                                    <X className="w-3 h-3" />
+                                </button>
+                            )}
+                        </div>
                     </div>
                     <div className="flex-1 overflow-y-auto custom-scrollbar p-0">
-                        <ExpensesList refreshTrigger={refreshList} dateRange={selectedRange} onStatusChange={() => setRefreshList(prev => prev + 1)} />
+                        <ExpensesList refreshTrigger={refreshList} dateRange={selectedRange} searchQuery={searchQuery} onStatusChange={() => setRefreshList(prev => prev + 1)} />
                     </div>
                 </div>
             </div>

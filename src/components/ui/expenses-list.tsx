@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { DateRange } from "@/components/ui/date-filter";
-import { Edit2, Trash2, X, CreditCard } from "lucide-react";
+import { Edit2, Trash2, X, CreditCard, Copy } from "lucide-react";
 import { toast } from "sonner";
 
 type ExpenseRecord = {
@@ -18,9 +18,8 @@ type ExpenseRecord = {
     description?: string | null;
 };
 
-export function ExpensesList({ refreshTrigger, dateRange, onStatusChange }: { refreshTrigger: number, dateRange?: DateRange, onStatusChange?: () => void }) {
+export function ExpensesList({ refreshTrigger, dateRange, onStatusChange, searchQuery = "" }: { refreshTrigger: number, dateRange?: DateRange, onStatusChange?: () => void, searchQuery?: string }) {
     const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
-    const [loading, setLoading] = useState(true);
     const [editingExpense, setEditingExpense] = useState<ExpenseRecord | null>(null);
 
     // Form state for editing
@@ -35,7 +34,6 @@ export function ExpensesList({ refreshTrigger, dateRange, onStatusChange }: { re
     const [isSaving, setIsSaving] = useState(false);
 
     const loadExpenses = useCallback(async () => {
-        setLoading(true);
         let query = supabase
             .from("expenses")
             .select("*")
@@ -52,7 +50,6 @@ export function ExpensesList({ refreshTrigger, dateRange, onStatusChange }: { re
         } else {
             setExpenses(data || []);
         }
-        setLoading(false);
     }, [dateRange]);
 
     useEffect(() => {
@@ -74,6 +71,35 @@ export function ExpensesList({ refreshTrigger, dateRange, onStatusChange }: { re
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : String(error);
             toast.error("Error deleting record: " + message);
+        }
+    };
+
+    const handleCopy = async (exp: ExpenseRecord) => {
+        try {
+            const payload = {
+                date: exp.date,
+                caterer: exp.caterer || "",
+                palace: exp.palace || "",
+                labour_cost: exp.labour_cost,
+                transport_cost: exp.transport_cost,
+                description: exp.description || ""
+            };
+
+            const { data, error } = await supabase
+                .from("expenses")
+                .insert([payload])
+                .select();
+
+            if (error) throw error;
+
+            if (data && data[0]) {
+                toast.success("Expense record duplicated successfully");
+                if (onStatusChange) onStatusChange();
+                else loadExpenses();
+            }
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            toast.error("Error duplicating record: " + message);
         }
     };
 
@@ -127,30 +153,46 @@ export function ExpensesList({ refreshTrigger, dateRange, onStatusChange }: { re
     const inputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg px-4 py-2 text-on-surface font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
     const labelClasses = "block text-[10px] font-bold text-on-surface-variant/60 uppercase tracking-[0.1em] mb-1.5 px-0.5";
 
-    if (loading && expenses.length === 0) {
-        return <div className="p-12 text-center text-on-surface-variant/40 animate-pulse font-display italic">Auditing operational outflows...</div>;
-    }
-
     if (expenses.length === 0) {
         return <div className="p-12 text-center text-on-surface-variant/40 italic font-medium">No recorded expenses found for this period.</div>;
     }
 
+    const filteredExpenses = expenses.filter(exp => {
+        if (!searchQuery) return true;
+        const query = searchQuery.toLowerCase();
+        
+        const caterer = (exp.caterer || "").toLowerCase();
+        const palace = (exp.palace || "").toLowerCase();
+        const description = (exp.description || "").toLowerCase();
+        
+        return caterer.includes(query) || 
+               palace.includes(query) || 
+               description.includes(query);
+    });
+
     return (
         <div className="relative">
-            <table className="w-full text-left border-collapse">
-                <thead className="bg-surface-container-lowest sticky top-0 z-10">
-                    <tr className="border-b border-outline-variant/10">
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Date</th>
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Caterer & Venue</th>
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Labour</th>
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Transport</th>
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Total Expenses</th>
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Notes</th>
-                        <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right"></th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant/5">
-                    {expenses.map((exp) => {
+
+            {filteredExpenses.length === 0 ? (
+                <div className="p-12 text-center text-on-surface-variant/40 italic font-medium flex-1 flex items-center justify-center">
+                    No matching expenses found for &quot;{searchQuery}&quot;.
+                </div>
+            ) : (
+                <div className="flex-1 overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                        <thead className="bg-surface-container-lowest sticky top-0 z-10">
+                            <tr className="border-b border-outline-variant/10">
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Date</th>
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Caterer & Venue</th>
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Labour</th>
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Transport</th>
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Total Expenses</th>
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Notes</th>
+                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right"></th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-outline-variant/5">
+                            {filteredExpenses.map((exp) => {
                         const total = (exp.labour_cost || 0) + (exp.transport_cost || 0);
                         return (
                             <tr key={exp.id} className="group hover:bg-surface-container-low/40 transition-all duration-300">
@@ -192,6 +234,13 @@ export function ExpensesList({ refreshTrigger, dateRange, onStatusChange }: { re
                                             <Edit2 className="w-4 h-4" />
                                         </button>
                                         <button 
+                                            onClick={() => handleCopy(exp)}
+                                            className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
+                                            title="Copy Record"
+                                        >
+                                            <Copy className="w-4 h-4" />
+                                        </button>
+                                        <button 
                                             onClick={() => handleDelete(exp.id)}
                                             className="p-2 text-on-surface-variant/30 hover:text-error hover:bg-error-container/20 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
                                             title="Purge Record"
@@ -201,10 +250,12 @@ export function ExpensesList({ refreshTrigger, dateRange, onStatusChange }: { re
                                     </div>
                                 </td>
                             </tr>
-                        );
-                    })}
-                </tbody>
-            </table>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+            )}
 
             {/* SYSTEMATIC EDIT MODAL */}
             {editingExpense && (
@@ -305,7 +356,7 @@ export function ExpensesList({ refreshTrigger, dateRange, onStatusChange }: { re
                                     disabled={isSaving}
                                     className="btn-primary min-w-[180px] shadow-lg shadow-primary/20"
                                 >
-                                    {isSaving ? "Finalizing..." : "Authorize Entry"}
+                                    {isSaving ? "Finalizing..." : "Update Entry"}
                                 </button>
                             </div>
                         </form>

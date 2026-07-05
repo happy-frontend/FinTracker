@@ -346,14 +346,14 @@ export default function CaterersPage() {
     };
 
     return (
-        <div className="space-y-12 animate-in fade-in duration-700">
+        <div className="space-y-6 md:space-y-12 animate-in fade-in duration-700">
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-outline-variant/10 pb-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 border-b border-outline-variant/10 pb-4 md:pb-8">
                 <div className="max-w-2xl">
-                    <h1 className="text-4xl md:text-5xl font-display font-bold text-primary leading-tight">
+                    <h1 className="text-2xl md:text-5xl font-display font-bold text-primary leading-tight">
                         Caterers
                     </h1>
-                    <p className="text-lg text-on-surface-variant font-medium mt-3 max-w-lg leading-relaxed">
+                    <p className="text-sm md:text-lg text-on-surface-variant font-medium mt-2 md:mt-3 max-w-lg leading-relaxed">
                         All active caterers and their performance history.
                     </p>
                 </div>
@@ -363,66 +363,66 @@ export default function CaterersPage() {
             </div>
 
             {/* Metrics Grid */}
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid gap-4 md:gap-6 grid-cols-2 lg:grid-cols-5">
                 {/* 1. Caterers Card */}
-                <div className="surface-paper p-8 group hover:translate-y-[-2px] transition-all duration-300">
+                <div className="surface-paper p-4 md:p-8 group hover:translate-y-[-2px] transition-all duration-300">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-2 bg-primary/10 rounded-lg text-primary">
                             <UtensilsCrossed className="w-5 h-5" />
                         </div>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Caterers</span>
                     </div>
-                    <p className="text-sm font-medium text-on-surface-variant">Total Caterers</p>
-                    <p className="mt-2 text-3xl font-display font-bold text-primary">
+                    <p className="text-xs md:text-sm font-medium text-on-surface-variant">Total Caterers</p>
+                    <p className="mt-2 text-lg sm:text-2xl md:text-3xl font-display font-bold text-primary">
                         {loading ? "..." : metrics.totalCaterers}
                     </p>
                 </div>
 
                 {/* 2. Bookings Card */}
-                <div className="surface-paper p-8 group hover:translate-y-[-2px] transition-all duration-300">
+                <div className="surface-paper p-4 md:p-8 group hover:translate-y-[-2px] transition-all duration-300">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-2 bg-secondary-container/20 rounded-lg text-secondary">
                             <Hash className="w-5 h-5" />
                         </div>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Bookings</span>
                     </div>
-                    <p className="text-sm font-medium text-on-surface-variant">Total Bookings</p>
-                    <p className="mt-2 text-3xl font-display font-bold text-primary">
+                    <p className="text-xs md:text-sm font-medium text-on-surface-variant">Total Bookings</p>
+                    <p className="mt-2 text-lg sm:text-2xl md:text-3xl font-display font-bold text-primary">
                         {loading ? "..." : metrics.totalBookings}
                     </p>
                 </div>
 
                 {/* 3. Total Payments Card */}
-                <div className="surface-paper p-8 group hover:translate-y-[-2px] transition-all duration-300 border-b-4 border-primary">
+                <div className="surface-paper p-4 md:p-8 group hover:translate-y-[-2px] transition-all duration-300 border-b-4 border-primary">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-2 bg-primary/10 rounded-lg text-primary">
                             <IndianRupee className="w-5 h-5" />
                         </div>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Payments</span>
                     </div>
-                    <p className="text-sm font-medium text-on-surface-variant">Total Payments</p>
-                    <p className="mt-2 text-3xl font-display font-bold text-primary">
+                    <p className="text-xs md:text-sm font-medium text-on-surface-variant">Total Payments</p>
+                    <p className="mt-2 text-lg sm:text-2xl md:text-3xl font-display font-bold text-primary">
                         {loading ? "..." : `₹${metrics.totalPayments.toLocaleString()}`}
                     </p>
                 </div>
 
                 {/* 4. Payments Received Card */}
-                <div className="surface-paper p-8 group hover:translate-y-[-2px] transition-all duration-300 border-b-4 border-success/30">
+                <div className="surface-paper p-4 md:p-8 group hover:translate-y-[-2px] transition-all duration-300 border-b-4 border-success/30">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-2 bg-success-container/30 rounded-lg text-success">
                             <CheckCircle2 className="w-5 h-5" />
                         </div>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Settled</span>
                     </div>
-                    <p className="text-sm font-medium text-on-surface-variant">Payments Received</p>
-                    <p className="mt-2 text-3xl font-display font-bold text-success">
+                    <p className="text-xs md:text-sm font-medium text-on-surface-variant">Payments Received</p>
+                    <p className="mt-2 text-lg sm:text-2xl md:text-3xl font-display font-bold text-success">
                         {loading ? "..." : `₹${metrics.paymentsReceived.toLocaleString()}`}
                     </p>
                 </div>
 
                 {/* 5. Payments Pending Card */}
                 <div className={cn(
-                    "surface-paper p-8 group hover:translate-y-[-2px] transition-all duration-300 border-b-4",
+                    "surface-paper p-4 md:p-8 group hover:translate-y-[-2px] transition-all duration-300 border-b-4 col-span-2 lg:col-span-1",
                     metrics.paymentsPending > 0 ? "border-error/20" : "border-success/20"
                 )}>
                     <div className="flex items-center justify-between mb-4">
@@ -434,9 +434,9 @@ export default function CaterersPage() {
                         </div>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Balance</span>
                     </div>
-                    <p className="text-sm font-medium text-on-surface-variant">Payments Pending</p>
+                    <p className="text-xs md:text-sm font-medium text-on-surface-variant">Payments Pending</p>
                     <p className={cn(
-                        "mt-2 text-3xl font-display font-bold",
+                        "mt-2 text-lg sm:text-2xl md:text-3xl font-display font-bold",
                         metrics.paymentsPending > 0 ? "text-error" : "text-success"
                     )}>
                         {loading ? "..." : `₹${metrics.paymentsPending.toLocaleString()}`}

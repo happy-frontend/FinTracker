@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { DateRange } from "@/components/ui/date-filter";
-import { Edit2, Trash2, X, Receipt, CheckCircle2, AlertCircle, Clock, Copy } from "lucide-react";
+import { Edit2, Trash2, X, Receipt, CheckCircle2, AlertCircle, Clock, Copy, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 
 type IncomeRecord = {
@@ -22,7 +22,27 @@ type IncomeRecord = {
     transport_cost?: number | null;
 };
 
-export function IncomeList({ refreshTrigger, dateRange, onStatusChange, searchQuery = "" }: { refreshTrigger: number, dateRange?: DateRange, onStatusChange?: () => void, searchQuery?: string }) {
+export function IncomeList({ 
+    refreshTrigger, 
+    dateRange, 
+    onStatusChange, 
+    searchQuery = "",
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    onTotalCountChange
+}: { 
+    refreshTrigger: number, 
+    dateRange?: DateRange, 
+    onStatusChange?: () => void, 
+    searchQuery?: string,
+    currentPage: number,
+    setCurrentPage: React.Dispatch<React.SetStateAction<number>>,
+    pageSize: number,
+    setPageSize: React.Dispatch<React.SetStateAction<number>>,
+    onTotalCountChange?: (count: number) => void
+}) {
     const [incomes, setIncomes] = useState<IncomeRecord[]>([]);
     const [editingIncome, setEditingIncome] = useState<IncomeRecord | null>(null);
 
@@ -179,10 +199,6 @@ export function IncomeList({ refreshTrigger, dateRange, onStatusChange, searchQu
     const inputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg px-4 py-2 text-on-surface font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
     const labelClasses = "block text-[10px] font-bold text-on-surface-variant/60 uppercase tracking-[0.1em] mb-1.5 px-0.5";
 
-    if (incomes.length === 0) {
-        return <div className="p-12 text-center text-on-surface-variant/40 italic font-medium">No recorded transactions found for this period.</div>;
-    }
-
     const filteredIncomes = incomes.filter(inc => {
         if (!searchQuery) return true;
         const query = searchQuery.toLowerCase();
@@ -200,100 +216,180 @@ export function IncomeList({ refreshTrigger, dateRange, onStatusChange, searchQu
                waitersRaw.includes(query);
     });
 
+    useEffect(() => {
+        onTotalCountChange?.(filteredIncomes.length);
+    }, [filteredIncomes.length, onTotalCountChange]);
+
+    const totalPages = Math.ceil(filteredIncomes.length / pageSize) || 1;
+    const activePage = Math.min(currentPage, totalPages);
+    const paginatedIncomes = filteredIncomes.slice((activePage - 1) * pageSize, activePage * pageSize);
+
+    if (incomes.length === 0) {
+        return <div className="p-12 text-center text-on-surface-variant/40 italic font-medium">No recorded transactions found for this period.</div>;
+    }
+
     return (
-        <div className="relative">
+        <div className="relative flex flex-col h-full min-h-0">
 
             {filteredIncomes.length === 0 ? (
                 <div className="p-12 text-center text-on-surface-variant/40 italic font-medium flex-1 flex items-center justify-center">
                     No matching bookings found for &quot;{searchQuery}&quot;.
                 </div>
             ) : (
-                <div className="flex-1 overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead className="bg-surface-container-lowest sticky top-0 z-10">
-                            <tr className="border-b border-outline-variant/10">
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Date</th>
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Caterer & Venue</th>
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Booking Amount</th>
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Received</th>
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Balance</th>
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-center">Status</th>
-                                 <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right"></th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-outline-variant/5">
-                            {filteredIncomes.map((inc) => {
-                                const pending = inc.booking_amount - inc.amount_received;
-                                return (
-                                    <tr key={inc.id} className="group hover:bg-surface-container-low/40 transition-all duration-300">
-                                        <td className="px-8 py-6 whitespace-nowrap text-sm font-medium text-on-surface-variant">
-                                            {format(new Date(inc.date), "dd MMM yyyy")}
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <div className="flex flex-col">
-                                                <span className="text-sm font-display font-bold text-primary group-hover:translate-x-1 transition-transform duration-300">
-                                                    {inc.caterer || "Unnamed Caterer"}
+                <>
+                    <div className="flex-1 overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead className="bg-surface-container-lowest sticky top-0 z-10">
+                                <tr className="border-b border-outline-variant/10">
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Date</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Caterer & Venue</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Booking Amount</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Received</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Balance</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-center">Status</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right"></th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-outline-variant/5">
+                                {paginatedIncomes.map((inc) => {
+                                    const pending = inc.booking_amount - inc.amount_received;
+                                    return (
+                                        <tr key={inc.id} className="group hover:bg-surface-container-low/40 transition-all duration-300">
+                                            <td className="px-8 py-6 whitespace-nowrap text-sm font-medium text-on-surface-variant">
+                                                {format(new Date(inc.date), "dd MMM yyyy")}
+                                            </td>
+                                            <td className="px-8 py-6">
+                                                <div className="flex flex-col">
+                                                    <span className="text-sm font-display font-bold text-primary group-hover:translate-x-1 transition-transform duration-300">
+                                                        {inc.caterer || "Unnamed Caterer"}
+                                                    </span>
+                                                    <span className="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/40 mt-1 flex items-center gap-1.5">
+                                                        <div className="w-1 h-1 rounded-full bg-primary/20"></div>
+                                                        {inc.palace || "Unknown Palace"}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="px-8 py-6 text-right text-sm font-bold text-primary font-display">
+                                                ₹{inc.booking_amount.toLocaleString()}
+                                            </td>
+                                            <td className="px-8 py-6 text-right text-sm font-bold text-success font-display">
+                                                ₹{inc.amount_received.toLocaleString()}
+                                            </td>
+                                            <td className={cn("px-8 py-6 text-right text-sm font-bold font-display", pending > 0 ? "text-error/60" : "text-on-surface-variant/30")}>
+                                                {pending > 0 ? `₹${pending.toLocaleString()}` : "Settled"}
+                                            </td>
+                                            <td className="px-8 py-6 text-center">
+                                                <span
+                                                    className={cn(
+                                                        "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-[0.1em] border transition-all duration-300",
+                                                        inc.payment_status === "Done" && "bg-success-container/30 text-success border-success/10",
+                                                        inc.payment_status === "Partial Payment" && "bg-secondary-container/30 text-on-secondary-container border-secondary/10",
+                                                        inc.payment_status === "Pending" && "bg-error-container/20 text-error/70 border-error/10"
+                                                    )}
+                                                >
+                                                    {inc.payment_status === "Done" ? <CheckCircle2 className="w-3 h-3" /> : 
+                                                    inc.payment_status === "Partial Payment" ? <Clock className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+                                                    {inc.payment_status}
                                                 </span>
-                                                <span className="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/40 mt-1 flex items-center gap-1.5">
-                                                    <div className="w-1 h-1 rounded-full bg-primary/20"></div>
-                                                    {inc.palace || "Unknown Palace"}
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6 text-right text-sm font-bold text-primary font-display">
-                                            ₹{inc.booking_amount.toLocaleString()}
-                                        </td>
-                                        <td className="px-8 py-6 text-right text-sm font-bold text-success font-display">
-                                            ₹{inc.amount_received.toLocaleString()}
-                                        </td>
-                                        <td className={cn("px-8 py-6 text-right text-sm font-bold font-display", pending > 0 ? "text-error/60" : "text-on-surface-variant/30")}>
-                                            {pending > 0 ? `₹${pending.toLocaleString()}` : "Settled"}
-                                        </td>
-                                        <td className="px-8 py-6 text-center">
-                                            <span
+                                            </td>
+                                            <td className="px-8 py-6 text-right">
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <button 
+                                                        onClick={() => handleEditClick(inc)}
+                                                        className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
+                                                        title="Edit Records"
+                                                    >
+                                                        <Edit2 className="w-4 h-4" />
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => handleCopy(inc)}
+                                                        className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
+                                                        title="Copy Record"
+                                                    >
+                                                        <Copy className="w-4 h-4" />
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => handleDelete(inc.id)}
+                                                        className="p-2 text-on-surface-variant/30 hover:text-error hover:bg-error-container/20 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
+                                                        title="Purge Record"
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Bottom Control Panel */}
+                    <div className="bg-primary/5 px-8 py-4 border-t border-outline-variant/10 flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 w-full sm:w-auto">
+                            <div className="flex items-center gap-2.5">
+                                <span className="text-xs font-bold text-on-surface-variant/60 uppercase tracking-wider">Show:</span>
+                                <select
+                                    value={pageSize}
+                                    onChange={(e) => {
+                                        setPageSize(Number(e.target.value));
+                                        setCurrentPage(1);
+                                    }}
+                                    className="bg-white border border-outline-variant/30 rounded-lg px-2.5 py-1 text-xs font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                                >
+                                    <option value={10}>10 rows</option>
+                                    <option value={20}>20 rows</option>
+                                    <option value={50}>50 rows</option>
+                                    <option value={100}>100 rows</option>
+                                </select>
+                            </div>
+                            <span className="text-xs font-bold text-on-surface-variant/60 uppercase tracking-wider">
+                                Showing {Math.min((activePage - 1) * pageSize + 1, filteredIncomes.length)}-{Math.min(activePage * pageSize, filteredIncomes.length)} of {filteredIncomes.length} Bookings
+                            </span>
+                        </div>
+
+                        {totalPages > 1 && (
+                            <div className="flex items-center gap-1.5">
+                                <button
+                                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                                    disabled={activePage === 1}
+                                    className="p-1.5 rounded-lg border border-outline-variant/20 hover:bg-surface-container-high disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer text-on-surface-variant"
+                                    title="Previous Page"
+                                >
+                                    <ChevronLeft className="w-4 h-4 text-on-surface-variant" />
+                                </button>
+                                <div className="flex items-center gap-1">
+                                    {Array.from({ length: totalPages }).map((_, idx) => {
+                                        const pageNum = idx + 1;
+                                        const isCurrent = pageNum === activePage;
+                                        return (
+                                            <button
+                                                key={pageNum}
+                                                onClick={() => setCurrentPage(pageNum)}
                                                 className={cn(
-                                                    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-[0.1em] border transition-all duration-300",
-                                                    inc.payment_status === "Done" && "bg-success-container/30 text-success border-success/10",
-                                                    inc.payment_status === "Partial Payment" && "bg-secondary-container/30 text-on-secondary-container border-secondary/10",
-                                                    inc.payment_status === "Pending" && "bg-error-container/20 text-error/70 border-error/10"
+                                                    "w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center border",
+                                                    isCurrent 
+                                                        ? "bg-[#4d0505] text-white shadow-sm border-outline-variant/10"
+                                                        : "border-outline-variant/10 hover:bg-surface-container-high text-on-surface-variant"
                                                 )}
                                             >
-                                                {inc.payment_status === "Done" ? <CheckCircle2 className="w-3 h-3" /> : 
-                                                 inc.payment_status === "Partial Payment" ? <Clock className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
-                                                {inc.payment_status}
-                                            </span>
-                                        </td>
-                                        <td className="px-8 py-6 text-right">
-                                            <div className="flex items-center justify-end gap-2">
-                                                <button 
-                                                    onClick={() => handleEditClick(inc)}
-                                                    className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
-                                                    title="Edit Records"
-                                                >
-                                                    <Edit2 className="w-4 h-4" />
-                                                </button>
-                                                <button 
-                                                    onClick={() => handleCopy(inc)}
-                                                    className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
-                                                    title="Copy Record"
-                                                >
-                                                    <Copy className="w-4 h-4" />
-                                                </button>
-                                                <button 
-                                                    onClick={() => handleDelete(inc.id)}
-                                                    className="p-2 text-on-surface-variant/30 hover:text-error hover:bg-error-container/20 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
-                                                    title="Purge Record"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
+                                                {pageNum}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <button
+                                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                                    disabled={activePage === totalPages}
+                                    className="p-1.5 rounded-lg border border-outline-variant/20 hover:bg-surface-container-high disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer text-on-surface-variant"
+                                    title="Next Page"
+                                >
+                                    <ChevronRight className="w-4 h-4 text-on-surface-variant" />
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </>
             )}
 
             {/* SYSTEMATIC EDIT MODAL */}

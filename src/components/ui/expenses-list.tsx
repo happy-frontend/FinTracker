@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { DateRange } from "@/components/ui/date-filter";
-import { Edit2, Trash2, X, CreditCard, Copy } from "lucide-react";
+import { Edit2, Trash2, X, CreditCard, Copy, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 
 type ExpenseRecord = {
@@ -18,7 +18,27 @@ type ExpenseRecord = {
     description?: string | null;
 };
 
-export function ExpensesList({ refreshTrigger, dateRange, onStatusChange, searchQuery = "" }: { refreshTrigger: number, dateRange?: DateRange, onStatusChange?: () => void, searchQuery?: string }) {
+export function ExpensesList({ 
+    refreshTrigger, 
+    dateRange, 
+    onStatusChange, 
+    searchQuery = "",
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    onTotalCountChange
+}: { 
+    refreshTrigger: number, 
+    dateRange?: DateRange, 
+    onStatusChange?: () => void, 
+    searchQuery?: string,
+    currentPage: number,
+    setCurrentPage: React.Dispatch<React.SetStateAction<number>>,
+    pageSize: number,
+    setPageSize: React.Dispatch<React.SetStateAction<number>>,
+    onTotalCountChange?: (count: number) => void
+}) {
     const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
     const [editingExpense, setEditingExpense] = useState<ExpenseRecord | null>(null);
 
@@ -153,10 +173,6 @@ export function ExpensesList({ refreshTrigger, dateRange, onStatusChange, search
     const inputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg px-4 py-2 text-on-surface font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
     const labelClasses = "block text-[10px] font-bold text-on-surface-variant/60 uppercase tracking-[0.1em] mb-1.5 px-0.5";
 
-    if (expenses.length === 0) {
-        return <div className="p-12 text-center text-on-surface-variant/40 italic font-medium">No recorded expenses found for this period.</div>;
-    }
-
     const filteredExpenses = expenses.filter(exp => {
         if (!searchQuery) return true;
         const query = searchQuery.toLowerCase();
@@ -170,91 +186,171 @@ export function ExpensesList({ refreshTrigger, dateRange, onStatusChange, search
                description.includes(query);
     });
 
+    useEffect(() => {
+        onTotalCountChange?.(filteredExpenses.length);
+    }, [filteredExpenses.length, onTotalCountChange]);
+
+    const totalPages = Math.ceil(filteredExpenses.length / pageSize) || 1;
+    const activePage = Math.min(currentPage, totalPages);
+    const paginatedExpenses = filteredExpenses.slice((activePage - 1) * pageSize, activePage * pageSize);
+
+    if (expenses.length === 0) {
+        return <div className="p-12 text-center text-on-surface-variant/40 italic font-medium">No recorded expenses found for this period.</div>;
+    }
+
     return (
-        <div className="relative">
+        <div className="relative flex flex-col h-full min-h-0">
 
             {filteredExpenses.length === 0 ? (
                 <div className="p-12 text-center text-on-surface-variant/40 italic font-medium flex-1 flex items-center justify-center">
                     No matching expenses found for &quot;{searchQuery}&quot;.
                 </div>
             ) : (
-                <div className="flex-1 overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead className="bg-surface-container-lowest sticky top-0 z-10">
-                            <tr className="border-b border-outline-variant/10">
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Date</th>
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Caterer & Venue</th>
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Labour</th>
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Transport</th>
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Total Expenses</th>
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Notes</th>
-                                <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right"></th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-outline-variant/5">
-                            {filteredExpenses.map((exp) => {
-                        const total = (exp.labour_cost || 0) + (exp.transport_cost || 0);
-                        return (
-                            <tr key={exp.id} className="group hover:bg-surface-container-low/40 transition-all duration-300">
-                                <td className="px-8 py-6 whitespace-nowrap text-sm font-medium text-on-surface-variant">
-                                    {format(new Date(exp.date), "dd MMM yyyy")}
-                                </td>
-                                <td className="px-8 py-6">
-                                    <div className="flex flex-col">
-                                        <span className="text-sm font-display font-bold text-primary group-hover:translate-x-1 transition-transform duration-300">
-                                            {exp.caterer || "Unnamed Caterer"}
-                                        </span>
-                                        <span className="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/40 mt-1 flex items-center gap-1.5">
-                                            <div className="w-1 h-1 rounded-full bg-primary/20"></div>
-                                            {exp.palace || "Unknown Palace"}
-                                        </span>
-                                    </div>
-                                </td>
-                                <td className="px-8 py-6 text-right text-sm font-bold text-on-surface-variant/70 font-display">
-                                    {exp.labour_cost > 0 ? `₹${exp.labour_cost.toLocaleString()}` : "-"}
-                                </td>
-                                <td className="px-8 py-6 text-right text-sm font-bold text-on-surface-variant/70 font-display">
-                                    {exp.transport_cost > 0 ? `₹${exp.transport_cost.toLocaleString()}` : "-"}
-                                </td>
-                                <td className="px-8 py-6 text-right text-sm font-bold text-primary font-display group-hover:scale-105 transition-transform duration-300">
-                                    ₹{total.toLocaleString()}
-                                </td>
-                                <td className="px-8 py-6">
-                                    <span className="text-[11px] font-medium text-on-surface-variant/40 max-w-[200px] truncate block italic" title={exp.description || ""}>
-                                        {exp.description || "No specific notes recorded"}
-                                    </span>
-                                </td>
-                                <td className="px-8 py-6 text-right">
-                                    <div className="flex items-center justify-end gap-2">
-                                        <button 
-                                            onClick={() => handleEditClick(exp)}
-                                            className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
-                                            title="Edit Records"
-                                        >
-                                            <Edit2 className="w-4 h-4" />
-                                        </button>
-                                        <button 
-                                            onClick={() => handleCopy(exp)}
-                                            className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
-                                            title="Copy Record"
-                                        >
-                                            <Copy className="w-4 h-4" />
-                                        </button>
-                                        <button 
-                                            onClick={() => handleDelete(exp.id)}
-                                            className="p-2 text-on-surface-variant/30 hover:text-error hover:bg-error-container/20 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
-                                            title="Purge Record"
-                                        >
-                                            <Trash2 className="w-4 h-4" />
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
-            </div>
+                <>
+                    <div className="flex-1 overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead className="bg-surface-container-lowest sticky top-0 z-10">
+                                <tr className="border-b border-outline-variant/10">
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Date</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Caterer & Venue</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Labour</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Transport</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Total Expenses</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40">Notes</th>
+                                    <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right"></th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-outline-variant/5">
+                                {paginatedExpenses.map((exp) => {
+                                    const total = (exp.labour_cost || 0) + (exp.transport_cost || 0);
+                                    return (
+                                        <tr key={exp.id} className="group hover:bg-surface-container-low/40 transition-all duration-300">
+                                            <td className="px-8 py-6 whitespace-nowrap text-sm font-medium text-on-surface-variant">
+                                                {format(new Date(exp.date), "dd MMM yyyy")}
+                                            </td>
+                                            <td className="px-8 py-6">
+                                                <div className="flex flex-col">
+                                                    <span className="text-sm font-display font-bold text-primary group-hover:translate-x-1 transition-transform duration-300">
+                                                        {exp.caterer || "Unnamed Caterer"}
+                                                    </span>
+                                                    <span className="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/40 mt-1 flex items-center gap-1.5">
+                                                        <div className="w-1 h-1 rounded-full bg-primary/20"></div>
+                                                        {exp.palace || "Unknown Palace"}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="px-8 py-6 text-right text-sm font-bold text-on-surface-variant/70 font-display">
+                                                {exp.labour_cost > 0 ? `₹${exp.labour_cost.toLocaleString()}` : "-"}
+                                            </td>
+                                            <td className="px-8 py-6 text-right text-sm font-bold text-on-surface-variant/70 font-display">
+                                                {exp.transport_cost > 0 ? `₹${exp.transport_cost.toLocaleString()}` : "-"}
+                                            </td>
+                                            <td className="px-8 py-6 text-right text-sm font-bold text-primary font-display group-hover:scale-105 transition-transform duration-300">
+                                                ₹{total.toLocaleString()}
+                                            </td>
+                                            <td className="px-8 py-6">
+                                                <span className="text-[11px] font-medium text-on-surface-variant/40 max-w-[200px] truncate block italic" title={exp.description || ""}>
+                                                    {exp.description || "No specific notes recorded"}
+                                                </span>
+                                            </td>
+                                            <td className="px-8 py-6 text-right">
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <button 
+                                                        onClick={() => handleEditClick(exp)}
+                                                        className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
+                                                        title="Edit Records"
+                                                    >
+                                                        <Edit2 className="w-4 h-4" />
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => handleCopy(exp)}
+                                                        className="p-2 text-on-surface-variant/30 hover:text-primary hover:bg-primary/5 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
+                                                        title="Copy Record"
+                                                    >
+                                                        <Copy className="w-4 h-4" />
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => handleDelete(exp.id)}
+                                                        className="p-2 text-on-surface-variant/30 hover:text-error hover:bg-error-container/20 active:scale-95 transition-all duration-300 rounded-lg cursor-pointer"
+                                                        title="Purge Record"
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Bottom Control Panel */}
+                    <div className="bg-primary/5 px-8 py-4 border-t border-outline-variant/10 flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 w-full sm:w-auto">
+                            <div className="flex items-center gap-2.5">
+                                <span className="text-xs font-bold text-on-surface-variant/60 uppercase tracking-wider">Show:</span>
+                                <select
+                                    value={pageSize}
+                                    onChange={(e) => {
+                                        setPageSize(Number(e.target.value));
+                                        setCurrentPage(1);
+                                    }}
+                                    className="bg-white border border-outline-variant/30 rounded-lg px-2.5 py-1 text-xs font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                                >
+                                    <option value={10}>10 rows</option>
+                                    <option value={20}>20 rows</option>
+                                    <option value={50}>50 rows</option>
+                                    <option value={100}>100 rows</option>
+                                </select>
+                            </div>
+                            <span className="text-xs font-bold text-on-surface-variant/60 uppercase tracking-wider">
+                                Showing {Math.min((activePage - 1) * pageSize + 1, filteredExpenses.length)}-{Math.min(activePage * pageSize, filteredExpenses.length)} of {filteredExpenses.length} Expenses
+                            </span>
+                        </div>
+
+                        {totalPages > 1 && (
+                            <div className="flex items-center gap-1.5">
+                                <button
+                                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                                    disabled={activePage === 1}
+                                    className="p-1.5 rounded-lg border border-outline-variant/20 hover:bg-surface-container-high disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer text-on-surface-variant"
+                                    title="Previous Page"
+                                >
+                                    <ChevronLeft className="w-4 h-4 text-on-surface-variant" />
+                                </button>
+                                <div className="flex items-center gap-1">
+                                    {Array.from({ length: totalPages }).map((_, idx) => {
+                                        const pageNum = idx + 1;
+                                        const isCurrent = pageNum === activePage;
+                                        return (
+                                            <button
+                                                key={pageNum}
+                                                onClick={() => setCurrentPage(pageNum)}
+                                                className={cn(
+                                                    "w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center border",
+                                                    isCurrent 
+                                                        ? "bg-[#4d0505] text-white shadow-sm border-outline-variant/10"
+                                                        : "border-outline-variant/10 hover:bg-surface-container-high text-on-surface-variant"
+                                                )}
+                                            >
+                                                {pageNum}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <button
+                                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                                    disabled={activePage === totalPages}
+                                    className="p-1.5 rounded-lg border border-outline-variant/20 hover:bg-surface-container-high disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer text-on-surface-variant"
+                                    title="Next Page"
+                                >
+                                    <ChevronRight className="w-4 h-4 text-on-surface-variant" />
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </>
             )}
 
             {/* SYSTEMATIC EDIT MODAL */}

@@ -236,14 +236,14 @@ export default function PartnersPage() {
     }, [refreshList, selectedRange]);
 
     return (
-        <div className="space-y-12">
+        <div className="space-y-6 md:space-y-12 animate-in fade-in duration-700">
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-outline-variant/10 pb-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 border-b border-outline-variant/10 pb-4 md:pb-8">
                 <div className="max-w-2xl">
-                    <h1 className="text-4xl md:text-5xl font-display font-bold text-primary leading-tight">
+                    <h1 className="text-2xl md:text-5xl font-display font-bold text-primary leading-tight">
                         Partners
                     </h1>
-                    <p className="text-lg text-on-surface-variant font-medium mt-3 max-w-lg leading-relaxed">
+                    <p className="text-sm md:text-lg text-on-surface-variant font-medium mt-2 md:mt-3 max-w-lg leading-relaxed">
                         Manage business partners and their capital share.
                     </p>
                 </div>
@@ -260,10 +260,10 @@ export default function PartnersPage() {
             </div>
 
             {/* Summary Overview Grid */}
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 md:gap-6 grid-cols-2 lg:grid-cols-4">
                 {/* Card 1: Total Income */}
-                <div className="surface-paper p-6 bg-emerald-500/[0.08] border border-emerald-500/20 rounded-2xl flex flex-col justify-between h-32 hover:translate-y-[-2px] transition-all duration-300">
-                    <div className="flex items-center justify-between">
+                <div className="surface-paper p-4 md:p-6 bg-emerald-500/[0.08] border border-emerald-500/20 rounded-2xl flex flex-col justify-between min-h-[120px] hover:translate-y-[-2px] transition-all duration-300">
+                    <div className="flex items-center justify-between mb-2">
                         <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-600">
                             <TrendingUp className="w-5 h-5" />
                         </div>
@@ -271,15 +271,15 @@ export default function PartnersPage() {
                     </div>
                     <div>
                         <p className="text-xs font-semibold text-emerald-800/80">Total Income</p>
-                        <p className="mt-1 text-2xl font-display font-bold text-black leading-tight">
+                        <p className="mt-1 text-lg sm:text-2xl font-display font-bold text-black leading-tight">
                             ₹{summaryMetrics.totalIncome.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                         </p>
                     </div>
                 </div>
 
                 {/* Card 2: Total Expenses */}
-                <div className="surface-paper p-6 bg-red-500/[0.08] border border-red-500/20 rounded-2xl flex flex-col justify-between h-32 hover:translate-y-[-2px] transition-all duration-300">
-                    <div className="flex items-center justify-between">
+                <div className="surface-paper p-4 md:p-6 bg-red-500/[0.08] border border-red-500/20 rounded-2xl flex flex-col justify-between min-h-[120px] hover:translate-y-[-2px] transition-all duration-300">
+                    <div className="flex items-center justify-between mb-2">
                         <div className="p-2 bg-red-500/10 rounded-lg text-red-600">
                             <CreditCard className="w-5 h-5" />
                         </div>
@@ -287,15 +287,15 @@ export default function PartnersPage() {
                     </div>
                     <div>
                         <p className="text-xs font-semibold text-red-800/80">Total Expenses</p>
-                        <p className="mt-1 text-2xl font-display font-bold text-black leading-tight">
+                        <p className="mt-1 text-lg sm:text-2xl font-display font-bold text-black leading-tight">
                             ₹{summaryMetrics.totalExpenses.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                         </p>
                     </div>
                 </div>
 
                 {/* Card 3: Net Profit / Loss */}
-                <div className="surface-paper p-6 bg-[#4d0505]/[0.08] border border-[#4d0505]/20 rounded-2xl flex flex-col justify-between h-32 hover:translate-y-[-2px] transition-all duration-300">
-                    <div className="flex items-center justify-between">
+                <div className="surface-paper p-4 md:p-6 bg-[#4d0505]/[0.08] border border-[#4d0505]/20 rounded-2xl flex flex-col justify-between min-h-[120px] hover:translate-y-[-2px] transition-all duration-300">
+                    <div className="flex items-center justify-between mb-2">
                         <div className="p-2 bg-[#4d0505]/10 rounded-lg text-[#4d0505]">
                             <IndianRupee className="w-5 h-5" />
                         </div>
@@ -303,15 +303,15 @@ export default function PartnersPage() {
                     </div>
                     <div>
                         <p className="text-xs font-semibold text-[#4d0505]/80">Net Profit / Loss</p>
-                        <p className="mt-1 text-2xl font-display font-bold text-black leading-tight">
+                        <p className="mt-1 text-lg sm:text-2xl font-display font-bold text-black leading-tight">
                             ₹{summaryMetrics.netProfit.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                         </p>
                     </div>
                 </div>
 
                 {/* Card 4: ROI */}
-                <div className="surface-paper p-6 bg-blue-500/[0.08] border border-blue-500/20 rounded-2xl flex flex-col justify-between h-32 hover:translate-y-[-2px] transition-all duration-300">
-                    <div className="flex items-center justify-between">
+                <div className="surface-paper p-4 md:p-6 bg-blue-500/[0.08] border border-blue-500/20 rounded-2xl flex flex-col justify-between min-h-[120px] hover:translate-y-[-2px] transition-all duration-300">
+                    <div className="flex items-center justify-between mb-2">
                         <div className="p-2 bg-blue-500/10 rounded-lg text-blue-600">
                             <Percent className="w-5 h-5" />
                         </div>
@@ -319,7 +319,7 @@ export default function PartnersPage() {
                     </div>
                     <div>
                         <p className="text-xs font-semibold text-blue-800/80">ROI (Capital Yield)</p>
-                        <p className="mt-1 text-2xl font-display font-bold text-black leading-tight">
+                        <p className="mt-1 text-lg sm:text-2xl font-display font-bold text-black leading-tight">
                             {summaryMetrics.roi.toFixed(1)}%
                         </p>
                     </div>

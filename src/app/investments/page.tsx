@@ -160,14 +160,14 @@ export default function InvestmentsPage() {
     })).sort((a, b) => b.value - a.value);
 
     return (
-        <div className="space-y-12 animate-in fade-in duration-700">
+        <div className="space-y-6 md:space-y-12 animate-in fade-in duration-700">
             {/* Header Section */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-outline-variant/10 pb-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 border-b border-outline-variant/10 pb-4 md:pb-8">
                 <div className="max-w-2xl">
-                    <h1 className="text-4xl md:text-5xl font-display font-bold text-primary leading-tight">
+                    <h1 className="text-2xl md:text-5xl font-display font-bold text-primary leading-tight">
                         Investments
                     </h1>
-                    <p className="text-lg text-on-surface-variant font-medium mt-3 max-w-lg leading-relaxed">
+                    <p className="text-sm md:text-lg text-on-surface-variant font-medium mt-2 md:mt-3 max-w-lg leading-relaxed">
                         Record capital added by each partner.
                     </p>
                 </div>
@@ -187,63 +187,60 @@ export default function InvestmentsPage() {
             </div>
 
             {/* Summary Cards & Bar Chart Split Grid */}
-            <div className="grid gap-8 lg:grid-cols-5">
-                {/* Left Side: Summary Cards Grid (3/5 columns) */}
-                <div className="lg:col-span-3 grid gap-6 sm:grid-cols-3">
-                    {/* Card 1: Total Capital */}
-                    <div className="surface-paper p-6 bg-emerald-500/[0.08] border border-emerald-500/20 rounded-2xl flex flex-col justify-between h-36 hover:translate-y-[-2px] transition-all duration-300">
-                        <div className="flex items-center justify-between">
-                            <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-600">
-                                <IndianRupee className="w-5 h-5" />
-                            </div>
-                            <span className="text-[9px] font-bold uppercase tracking-widest text-emerald-800/60">Ledger</span>
+            <div className="grid gap-4 md:gap-6 grid-cols-2 lg:grid-cols-5">
+                {/* Card 1: Total Capital */}
+                <div className="surface-paper p-4 md:p-6 bg-emerald-500/[0.08] border border-emerald-500/20 rounded-2xl flex flex-col justify-between min-h-[120px] hover:translate-y-[-2px] transition-all duration-300 col-span-1">
+                    <div className="flex items-center justify-between mb-2">
+                        <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-600">
+                            <IndianRupee className="w-5 h-5" />
                         </div>
-                        <div>
-                            <p className="text-xs font-semibold text-emerald-800/80">Total Capital</p>
-                            <p className="mt-1 text-2xl font-display font-bold text-black leading-tight">
-                                ₹{totalCapital.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                            </p>
-                        </div>
+                        <span className="text-[9px] font-bold uppercase tracking-widest text-emerald-800/60">Ledger</span>
                     </div>
-
-                    {/* Card 2: Active Partners */}
-                    <div className="surface-paper p-6 bg-blue-500/[0.08] border border-blue-500/20 rounded-2xl flex flex-col justify-between h-36 hover:translate-y-[-2px] transition-all duration-300">
-                        <div className="flex items-center justify-between">
-                            <div className="p-2 bg-blue-500/10 rounded-lg text-blue-600">
-                                <Users className="w-5 h-5" />
-                            </div>
-                            <span className="text-[9px] font-bold uppercase tracking-widest text-blue-800/60">Equity</span>
-                        </div>
-                        <div>
-                            <p className="text-xs font-semibold text-blue-800/80">Active Partners</p>
-                            <p className="mt-1 text-2xl font-display font-bold text-black leading-tight flex items-baseline gap-1.5">
-                                <span>{activePartnersCountText}</span>
-                                <span className="text-xs font-sans font-semibold text-blue-800/60 tracking-normal">
-                                    {activePartnersSuffixText}
-                                </span>
-                            </p>
-                        </div>
+                    <div>
+                        <p className="text-xs font-semibold text-emerald-800/80">Total Capital</p>
+                        <p className="mt-1 text-lg sm:text-2xl font-display font-bold text-black leading-tight">
+                            ₹{totalCapital.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                        </p>
                     </div>
+                </div>
 
-                    {/* Card 3: Top Contributor */}
-                    <div className="surface-paper p-6 bg-[#4d0505]/[0.08] border border-[#4d0505]/20 rounded-2xl flex flex-col justify-between h-36 hover:translate-y-[-2px] transition-all duration-300">
-                        <div className="flex items-center justify-between">
-                            <div className="p-2 bg-[#4d0505]/10 rounded-lg text-[#4d0505]">
-                                <TrendingUp className="w-5 h-5" />
-                            </div>
-                            <span className="text-[9px] font-bold uppercase tracking-widest text-[#4d0505]/60">Split</span>
+                {/* Card 2: Active Partners */}
+                <div className="surface-paper p-4 md:p-6 bg-blue-500/[0.08] border border-blue-500/20 rounded-2xl flex flex-col justify-between min-h-[120px] hover:translate-y-[-2px] transition-all duration-300 col-span-1">
+                    <div className="flex items-center justify-between mb-2">
+                        <div className="p-2 bg-blue-500/10 rounded-lg text-blue-600">
+                            <Users className="w-5 h-5" />
                         </div>
-                        <div>
-                            <p className="text-xs font-semibold text-[#4d0505]/80">Top Contributor</p>
-                            <p className="mt-1 text-[17px] font-display font-bold text-black leading-tight truncate" title={topContributorName}>
-                                {topContributorName}
-                            </p>
+                        <span className="text-[9px] font-bold uppercase tracking-widest text-blue-800/60">Equity</span>
+                    </div>
+                    <div>
+                        <p className="text-xs font-semibold text-blue-800/80">Active Partners</p>
+                        <p className="mt-1 text-lg sm:text-2xl font-display font-bold text-black leading-tight flex items-baseline gap-1.5">
+                            <span>{activePartnersCountText}</span>
+                            <span className="text-xs font-sans font-semibold text-blue-800/60 tracking-normal">
+                                {activePartnersSuffixText}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                {/* Card 3: Top Contributor */}
+                <div className="surface-paper p-4 md:p-6 bg-[#4d0505]/[0.08] border border-[#4d0505]/20 rounded-2xl flex flex-col justify-between min-h-[120px] hover:translate-y-[-2px] transition-all duration-300 col-span-2 lg:col-span-1">
+                    <div className="flex items-center justify-between mb-2">
+                        <div className="p-2 bg-[#4d0505]/10 rounded-lg text-[#4d0505]">
+                            <TrendingUp className="w-5 h-5" />
                         </div>
+                        <span className="text-[9px] font-bold uppercase tracking-widest text-[#4d0505]/60">Split</span>
+                    </div>
+                    <div>
+                        <p className="text-xs font-semibold text-[#4d0505]/80">Top Contributor</p>
+                        <p className="mt-1 text-sm sm:text-lg font-display font-bold text-black leading-tight truncate" title={topContributorName}>
+                            {topContributorName}
+                        </p>
                     </div>
                 </div>
 
                 {/* Right Side: Horizontal Bar Chart (2/5 columns) */}
-                <div className="lg:col-span-2 surface-paper p-6 flex flex-col justify-between h-36">
+                <div className="lg:col-span-2 col-span-2 surface-paper p-4 md:p-6 flex flex-col justify-between min-h-[120px]">
                     <div className="flex items-center justify-between mb-2">
                         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Contribution Share</h3>
                         <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Visual</span>

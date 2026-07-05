@@ -261,7 +261,7 @@ export function ExpensesList({ refreshTrigger, dateRange, onStatusChange, search
             {editingExpense && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-6 sm:p-12 overflow-y-auto custom-scrollbar">
                     <div className="fixed inset-0 bg-primary/10 backdrop-blur-md transition-opacity duration-500" onClick={() => setEditingExpense(null)} />
-                    <div className="relative bg-surface-container-lowest border border-outline-variant/10 rounded-2xl shadow-[0_32px_64px_rgba(0,52,45,0.08)] w-full max-w-2xl overflow-hidden scale-in animate-in duration-300 slide-in-from-bottom-4">
+                    <div className="relative bg-surface-container-lowest border border-outline-variant/10 rounded-2xl shadow-[0_32px_64px_rgba(77,5,5,0.08)] w-full max-w-2xl overflow-hidden scale-in animate-in duration-300 slide-in-from-bottom-4">
                         <div className="flex items-center justify-between px-8 py-6 border-b border-outline-variant/5 bg-primary/5">
                             <div>
                                 <h3 className="text-xl font-display font-bold text-primary flex items-center gap-3">

@@ -2,8 +2,8 @@
 
 @theme {
   /* Digital Curator Palette */
-  --color-primary: #00342d;
-  --color-primary-container: #004d43;
+  --color-primary: #4d0505;
+  --color-primary-container: #690b0b;
   --color-on-primary: #ffffff;
   
   --color-secondary: #4c616c;
@@ -58,8 +58,7 @@
     color: #1a1c1e !important; /* Absolute fallback */
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight text-primary;
-    color: #00342d !important;
+    @apply font-display tracking-tight text-on-surface;
   }
 }
 

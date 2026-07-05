@@ -21,9 +21,9 @@ export default function BookingsPage() {
             {/* Form Container */}
             <div className="max-w-5xl">
                 <div className="surface-paper overflow-hidden">
-                    <div className="bg-primary/5 px-8 py-4 border-b border-outline-variant/10 flex items-center justify-between">
-                        <h2 className="text-sm font-display font-bold uppercase tracking-[0.2em] text-primary/70 flex items-center gap-2">
-                            <ReceiptText className="w-4 h-4" />
+                    <div className="bg-[#4d0505] px-8 py-4 border-b border-outline-variant/10 flex items-center justify-between">
+                        <h2 className="text-sm font-display font-bold uppercase tracking-[0.2em] text-white flex items-center gap-2">
+                            <ReceiptText className="w-4 h-4 text-white/80" />
                             New Booking
                         </h2>
                     </div>

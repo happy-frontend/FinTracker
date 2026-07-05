@@ -96,8 +96,8 @@ export function AnalyticsChart({ dateRange }: { dateRange: DateRange }) {
                 <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                     <defs>
                         <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#00342d" stopOpacity={0.15} />
-                            <stop offset="95%" stopColor="#00342d" stopOpacity={0} />
+                            <stop offset="5%" stopColor="#4d0505" stopOpacity={0.15} />
+                            <stop offset="95%" stopColor="#4d0505" stopOpacity={0} />
                         </linearGradient>
                         <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor="#ba1a1a" stopOpacity={0.1} />
@@ -130,13 +130,13 @@ export function AnalyticsChart({ dateRange }: { dateRange: DateRange }) {
                             backgroundColor: '#ffffff', 
                             border: '1px solid #bfc9c440', 
                             borderRadius: '12px', 
-                            boxShadow: '0 24px 48px rgba(0,52,45,0.1)',
+                            boxShadow: '0 24px 48px rgba(77,5,5,0.1)',
                             fontSize: '12px',
                             fontWeight: 'bold',
                             fontFamily: 'var(--font-manrope)'
                         }}
                         itemStyle={{ color: '#1a1c1e' }}
-                        cursor={{ stroke: '#00342d20', strokeWidth: 2 }}
+                        cursor={{ stroke: '#4d050520', strokeWidth: 2 }}
                     />
                     <Legend 
                         verticalAlign="top" 
@@ -149,7 +149,7 @@ export function AnalyticsChart({ dateRange }: { dateRange: DateRange }) {
                         type="monotone" 
                         dataKey="income" 
                         name="Income" 
-                        stroke="#00342d" 
+                        stroke="#4d0505" 
                         strokeWidth={2.5}
                         fillOpacity={1} 
                         fill="url(#colorIncome)" 

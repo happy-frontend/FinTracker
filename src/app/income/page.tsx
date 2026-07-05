@@ -146,12 +146,12 @@ export default function IncomePage() {
             {/* List Container */}
             <div className="grid gap-8">
                 <div className="surface-paper overflow-hidden flex flex-col h-full lg:min-h-[calc(100vh-32rem)]">
-                    <div className="bg-primary/5 px-8 py-4 border-b border-outline-variant/10 flex flex-row items-center justify-between gap-4 shrink-0">
-                        <h2 className="text-sm font-display font-bold uppercase tracking-[0.2em] text-primary/70 flex items-center gap-2">
-                            <FileText className="w-4 h-4" />
+                    <div className="bg-[#4d0505] px-8 py-4 border-b border-outline-variant/10 flex flex-row items-center justify-between gap-4 shrink-0">
+                        <h2 className="text-sm font-display font-bold uppercase tracking-[0.2em] text-white flex items-center gap-2">
+                            <FileText className="w-4 h-4 text-white/80" />
                             Booking Records
                         </h2>
-                        <div className="relative max-w-xs w-full flex items-center bg-surface-container-low border border-outline-variant/30 rounded-lg px-3.5 py-1.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all duration-300">
+                        <div className="relative max-w-xs w-full flex items-center bg-white border border-outline-variant/30 rounded-lg px-3.5 py-1.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all duration-300">
                             <Search className="w-4 h-4 text-on-surface-variant/50 mr-2 flex-shrink-0" />
                             <input
                                 type="text"

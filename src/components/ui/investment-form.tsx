@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 type Partner = { id: string; name: string };
 
-export function InvestmentForm({ onSuccess }: { onSuccess?: () => void }) {
+export function InvestmentForm({ editId, onSuccess }: { editId?: string | null; onSuccess?: () => void }) {
     const [loading, setLoading] = useState(false);
     const [partners, setPartners] = useState<Partner[]>([]);
     const [formData, setFormData] = useState({
@@ -24,25 +24,49 @@ export function InvestmentForm({ onSuccess }: { onSuccess?: () => void }) {
             const { data } = await supabase.from("partners").select("id, name").order("name");
             if (data) {
                 setPartners(data);
-                if (data.length > 0) setFormData(f => ({ ...f, partnerId: data[0].id }));
+                // Only default partner if not editing (edit fetch will overwrite this)
+                if (data.length > 0 && !editId) {
+                    setFormData(f => ({ ...f, partnerId: data[0].id }));
+                }
             }
         }
         fetchPartners();
-    }, []);
+    }, [editId]);
+
+    // Load existing investment details if editing
+    useEffect(() => {
+        async function fetchInvestmentDetails() {
+            if (!editId) return;
+            const { data, error } = await supabase.from("investments").select("*").eq("id", editId).single();
+            if (error) {
+                toast.error("Error loading investment details: " + error.message);
+            } else if (data) {
+                setFormData({
+                    date: data.date,
+                    partnerId: data.partner_id,
+                    amount: data.amount.toString(),
+                    notes: data.notes || "",
+                });
+            }
+        }
+        fetchInvestmentDetails();
+    }, [editId]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!formData.partnerId) return toast.error("Please select or add a partner first.");
         setLoading(true);
 
-        const { error } = await supabase.from("investments").insert([
-            {
-                date: formData.date,
-                partner_id: formData.partnerId,
-                amount: parseFloat(formData.amount) || 0,
-                notes: formData.notes,
-            },
-        ]);
+        const payload = {
+            date: formData.date,
+            partner_id: formData.partnerId,
+            amount: parseFloat(formData.amount) || 0,
+            notes: formData.notes,
+        };
+
+        const { error } = editId
+            ? await supabase.from("investments").update(payload).eq("id", editId)
+            : await supabase.from("investments").insert([payload]);
 
         setLoading(false);
 

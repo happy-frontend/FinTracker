@@ -43,7 +43,8 @@ export function PartnerList({ refreshTrigger }: { refreshTrigger: number }) {
 
                 // Sort by investment size, largest first
                 summaries.sort((a, b) => b.total_investment - a.total_investment);
-                setPartners(summaries);
+                const filtered = summaries.filter(s => s.name.toLowerCase() !== "shared capital");
+                setPartners(filtered);
             }
 
             setLoading(false);
@@ -72,7 +73,7 @@ export function PartnerList({ refreshTrigger }: { refreshTrigger: number }) {
                         <th className="px-8 py-5 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-primary/40 text-right">Profit Share</th>
                     </tr>
                 </thead>
-                <tbody className="divide-y divide-outline-variant/5">
+                <tbody className="divide-y divide-outline-variant/5 bg-white">
                     {partners.map((partner) => {
                         return (
                             <tr key={partner.id} className="group hover:bg-surface-container-low/40 transition-all duration-300">

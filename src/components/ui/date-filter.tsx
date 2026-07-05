@@ -86,7 +86,7 @@ export function DateFilter({
             </div>
 
             {isOpen && (
-                <div className="absolute right-0 z-50 mt-3 w-72 origin-top-right rounded-2xl bg-surface-container-lowest shadow-[0_32px_64px_rgba(0,52,45,0.12)] border border-outline-variant/10 focus:outline-none overflow-hidden animate-in fade-in zoom-in-95 duration-200" role="menu">
+                <div className="absolute right-0 z-50 mt-3 w-72 origin-top-right rounded-2xl bg-surface-container-lowest shadow-[0_32px_64px_rgba(77,5,5,0.12)] border border-outline-variant/10 focus:outline-none overflow-hidden animate-in fade-in zoom-in-95 duration-200" role="menu">
                     {!showCustom ? (
                         <div className="py-2" role="none">
                             <div className="px-5 py-3 border-b border-outline-variant/5 bg-primary/5 mb-2">

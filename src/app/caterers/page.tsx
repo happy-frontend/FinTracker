@@ -291,16 +291,24 @@ export default function CaterersPage() {
     const paginatedData = data.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
     // Pagination controls rendering
-    const renderPaginationControls = () => {
+    const renderPaginationControls = (isHeader = false) => {
+        const textClass = isHeader ? "text-white" : "text-on-surface-variant";
+        const borderClass = isHeader ? "border-white/20 hover:bg-white/10" : "border-outline-variant/20 hover:bg-surface-container-high";
+        const currentClass = isHeader ? "bg-white text-[#4d0505] shadow-sm" : "bg-primary text-on-primary shadow-sm";
+        const inactiveBorderClass = isHeader ? "border-white/10 hover:bg-white/10" : "border-outline-variant/10 hover:bg-surface-container-high";
+
         return (
             <div className="flex items-center gap-1.5">
                 <button
                     onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                     disabled={currentPage === 1}
-                    className="p-1.5 rounded-lg border border-outline-variant/20 hover:bg-surface-container-high disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+                    className={cn(
+                        "p-1.5 rounded-lg border disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer",
+                        borderClass
+                    )}
                     title="Previous Page"
                 >
-                    <ChevronLeft className="w-4 h-4 text-on-surface-variant" />
+                    <ChevronLeft className={cn("w-4 h-4", textClass)} />
                 </button>
                 <div className="flex items-center gap-1">
                     {Array.from({ length: totalPages }).map((_, idx) => {
@@ -311,10 +319,10 @@ export default function CaterersPage() {
                                 key={pageNum}
                                 onClick={() => setCurrentPage(pageNum)}
                                 className={cn(
-                                    "w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center",
+                                    "w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center border",
                                     isCurrent 
-                                        ? "bg-primary text-on-primary shadow-sm"
-                                        : "border border-outline-variant/10 text-on-surface-variant hover:bg-surface-container-high"
+                                        ? currentClass
+                                        : `${inactiveBorderClass} ${textClass}`
                                 )}
                             >
                                 {pageNum}
@@ -325,10 +333,13 @@ export default function CaterersPage() {
                 <button
                     onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                     disabled={currentPage === totalPages}
-                    className="p-1.5 rounded-lg border border-outline-variant/20 hover:bg-surface-container-high disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+                    className={cn(
+                        "p-1.5 rounded-lg border disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer",
+                        borderClass
+                    )}
                     title="Next Page"
                 >
-                    <ChevronRight className="w-4 h-4 text-on-surface-variant" />
+                    <ChevronRight className={cn("w-4 h-4", textClass)} />
                 </button>
             </div>
         );
@@ -437,23 +448,23 @@ export default function CaterersPage() {
             <div className="grid gap-8">
                 <div className="surface-paper overflow-hidden flex flex-col h-full lg:min-h-[calc(100vh-32rem)]">
                     {/* Top Control Panel */}
-                    <div className="bg-primary/5 px-8 py-5 border-b border-outline-variant/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
-                        <h2 className="text-sm font-display font-bold uppercase tracking-[0.2em] text-primary/70 flex items-center gap-2">
-                            <UtensilsCrossed className="w-4 h-4" />
+                    <div className="bg-[#4d0505] px-8 py-5 border-b border-outline-variant/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
+                        <h2 className="text-sm font-display font-bold uppercase tracking-[0.2em] text-white flex items-center gap-2">
+                            <UtensilsCrossed className="w-4 h-4 text-white/80" />
                             Caterer Records
                         </h2>
                         
                         {/* Page Size & Pagination Controls */}
                         <div className="flex items-center gap-6">
                             <div className="flex items-center gap-2.5">
-                                <span className="text-xs font-bold text-on-surface-variant/60 uppercase tracking-wider">Show:</span>
+                                <span className="text-xs font-bold text-white/70 uppercase tracking-wider">Show:</span>
                                 <select
                                     value={pageSize}
                                     onChange={(e) => {
                                         setPageSize(Number(e.target.value));
                                         setCurrentPage(1);
                                     }}
-                                    className="bg-surface-container-low border border-outline-variant/30 rounded-lg px-2.5 py-1 text-sm font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                                    className="bg-white border border-outline-variant/30 rounded-lg px-2.5 py-1 text-xs font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
                                 >
                                     <option value={20}>20 rows</option>
                                     <option value={30}>30 rows</option>
@@ -461,7 +472,7 @@ export default function CaterersPage() {
                                     <option value={100}>100 rows</option>
                                 </select>
                             </div>
-                            {!loading && data.length > 0 && renderPaginationControls()}
+                            {!loading && data.length > 0 && renderPaginationControls(true)}
                         </div>
                     </div>
 
@@ -568,19 +579,19 @@ export default function CaterersPage() {
             {selectedCaterer && (
                 <div className="fixed inset-0 z-40 flex items-center justify-center p-6 sm:p-12 overflow-y-auto custom-scrollbar">
                     <div className="fixed inset-0 bg-primary/10 backdrop-blur-md transition-opacity duration-500" onClick={() => setSelectedCaterer(null)} />
-                    <div className="relative bg-surface-container-lowest border border-outline-variant/10 rounded-2xl shadow-[0_32px_64px_rgba(0,52,45,0.08)] w-full max-w-4xl overflow-hidden scale-in animate-in duration-300 slide-in-from-bottom-4">
+                    <div className="relative bg-surface-container-lowest border border-outline-variant/10 rounded-2xl shadow-[0_32px_64px_rgba(77,5,5,0.08)] w-full max-w-4xl overflow-hidden scale-in animate-in duration-300 slide-in-from-bottom-4">
                         {/* Header */}
-                        <div className="flex items-center justify-between px-8 py-6 border-b border-outline-variant/5 bg-primary/5">
+                        <div className="flex items-center justify-between px-8 py-6 border-b border-outline-variant/5 bg-[#4d0505]">
                             <div>
-                                <h3 className="text-xl font-display font-bold text-primary flex items-center gap-3">
-                                    <UtensilsCrossed className="w-5 h-5 opacity-40" />
+                                <h3 className="text-xl font-display font-bold text-white flex items-center gap-3">
+                                    <UtensilsCrossed className="w-5 h-5 text-white/40" />
                                     Bookings for {selectedCaterer.name}
                                 </h3>
-                                <p className="text-[11px] font-bold text-on-surface-variant/50 uppercase tracking-widest mt-1">Manage individual entries and payments</p>
+                                <p className="text-[11px] font-bold text-white/50 uppercase tracking-widest mt-1">Manage individual entries and payments</p>
                             </div>
                             <button 
                                 onClick={() => setSelectedCaterer(null)}
-                                className="p-2 text-on-surface-variant/40 hover:text-primary hover:bg-primary/5 transition-all duration-300 rounded-xl cursor-pointer"
+                                className="p-2 text-white/60 hover:text-white hover:bg-white/10 transition-all duration-300 rounded-xl cursor-pointer"
                             >
                                 <X className="w-6 h-6" />
                             </button>
@@ -674,18 +685,18 @@ export default function CaterersPage() {
             {editingBooking && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-6 sm:p-12 overflow-y-auto custom-scrollbar">
                     <div className="fixed inset-0 bg-primary/20 backdrop-blur-md transition-opacity duration-500" onClick={() => setEditingBooking(null)} />
-                    <div className="relative bg-surface-container-lowest border border-outline-variant/10 rounded-2xl shadow-[0_32px_64px_rgba(0,52,45,0.12)] w-full max-w-2xl overflow-hidden scale-in animate-in duration-300 slide-in-from-bottom-4">
-                        <div className="flex items-center justify-between px-8 py-6 border-b border-outline-variant/5 bg-primary/5">
+                    <div className="relative bg-surface-container-lowest border border-outline-variant/10 rounded-2xl shadow-[0_32px_64px_rgba(77,5,5,0.12)] w-full max-w-2xl overflow-hidden scale-in animate-in duration-300 slide-in-from-bottom-4">
+                        <div className="flex items-center justify-between px-8 py-6 border-b border-outline-variant/5 bg-[#4d0505]">
                             <div>
-                                <h3 className="text-xl font-display font-bold text-primary flex items-center gap-3">
-                                    <Receipt className="w-5 h-5 opacity-40" />
+                                <h3 className="text-xl font-display font-bold text-white flex items-center gap-3">
+                                    <Receipt className="w-5 h-5 text-white/40" />
                                     Edit Booking Entry
                                 </h3>
-                                <p className="text-[11px] font-bold text-on-surface-variant/50 uppercase tracking-widest mt-1">Amend booking and payment details</p>
+                                <p className="text-[11px] font-bold text-white/50 uppercase tracking-widest mt-1">Amend booking and payment details</p>
                             </div>
                             <button 
                                 onClick={() => setEditingBooking(null)}
-                                className="p-2 text-on-surface-variant/40 hover:text-primary hover:bg-primary/5 transition-all duration-300 rounded-xl cursor-pointer"
+                                className="p-2 text-white/60 hover:text-white hover:bg-white/10 transition-all duration-300 rounded-xl cursor-pointer"
                             >
                                 <X className="w-6 h-6" />
                             </button>

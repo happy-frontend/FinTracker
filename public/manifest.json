@@ -7,7 +7,7 @@
   "start_url": "/dashboard",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#00342d",
+  "theme_color": "#4d0505",
   "background_color": "#ffffff",
   "icons": [
     {

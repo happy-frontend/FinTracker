@@ -14,6 +14,39 @@ import Link from "next/link";
 
 const PARTNER_COLORS = ["#4d0505", "#3b82f6", "#4c616c", "#10b981", "#f59e0b"];
 
+const RADIAN = Math.PI / 180;
+const renderCustomizedLabel = ({
+    cx,
+    cy,
+    midAngle,
+    innerRadius,
+    outerRadius,
+    percent,
+    name
+}: any) => {
+    const radius = Number(innerRadius || 0) + (Number(outerRadius || 0) - Number(innerRadius || 0)) * 0.55;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+    if (percent < 0.05) return null;
+
+    const displayName = name && name.length > 8 ? `${name.substring(0, 7)}.` : name;
+
+    return (
+        <text
+            x={x}
+            y={y}
+            fill="#ffffff"
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="text-[9px] font-sans font-bold"
+        >
+            <tspan x={x} dy="-5">{displayName}</tspan>
+            <tspan x={x} dy="11">{`${(percent * 100).toFixed(0)}%`}</tspan>
+        </text>
+    );
+};
+
 export default function DashboardPage() {
     const [metrics, setMetrics] = useState({
         totalRevenue: 0,
@@ -44,6 +77,14 @@ export default function DashboardPage() {
         total: number;
         share: number;
     }[]>([]);
+    const [isMobile, setIsMobile] = useState(false);
+
+    useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 768);
+        checkMobile();
+        window.addEventListener("resize", checkMobile);
+        return () => window.removeEventListener("resize", checkMobile);
+    }, []);
 
     useEffect(() => {
         async function fetchDashboardData() {
@@ -146,7 +187,10 @@ export default function DashboardPage() {
             const { data: iData } = await supabase.from("investments").select("*");
 
             if (pData && iData) {
-                const summaries = pData.map(p => {
+                // Exclude Shared Capital from partner contributions summary
+                const filteredPartners = pData.filter(p => p.name !== "Shared Capital");
+
+                const summaries = filteredPartners.map(p => {
                     const partnerInvestments = iData.filter(i => i.partner_id === p.id);
                     const total = partnerInvestments.reduce((sum, inv) => sum + Number(inv.amount), 0);
                     return {
@@ -177,14 +221,14 @@ export default function DashboardPage() {
     }, [selectedRange]);
 
     return (
-        <div className="space-y-12">
+        <div className="space-y-6 md:space-y-12">
             {/* Header Section: Intentional Asymmetry */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-outline-variant/10 pb-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 border-b border-outline-variant/10 pb-4 md:pb-8">
                 <div className="max-w-2xl">
-                    <h1 className="text-4xl md:text-5xl font-display font-bold text-black leading-tight">
+                    <h1 className="text-2xl md:text-5xl font-display font-bold text-black leading-tight">
                         Dashboard Overview
                     </h1>
-                    <p className="text-lg text-on-surface-variant font-medium mt-3 max-w-lg leading-relaxed">
+                    <p className="text-sm md:text-lg text-on-surface-variant font-medium mt-2 md:mt-3 max-w-lg leading-relaxed">
                         Your business at a glance — income, expenses, and profit.
                     </p>
                 </div>
@@ -194,70 +238,70 @@ export default function DashboardPage() {
             </div>
 
             {/* Metrics Grid: Tonal Layering */}
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 md:gap-6 grid-cols-2 lg:grid-cols-4">
                 {/* Revenue Card */}
-                <div className="bg-emerald-500/[0.08] border border-emerald-500/20 rounded-xl p-8 group hover:translate-y-[-2px] hover:shadow-[0_24px_48px_0_rgba(16,185,129,0.06)] transition-all duration-300">
+                <div className="bg-emerald-500/[0.08] border border-emerald-500/20 rounded-xl p-4 md:p-8 group hover:translate-y-[-2px] hover:shadow-[0_24px_48px_0_rgba(16,185,129,0.06)] transition-all duration-300">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-700">
                             <TrendingUp className="w-5 h-5" />
                         </div>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-700/60">Revenue</span>
                     </div>
-                    <p className="text-sm font-medium text-on-surface-variant/80">Total Income</p>
-                    <p className="mt-2 text-3xl font-display font-bold text-black">
+                    <p className="text-xs md:text-sm font-medium text-on-surface-variant/80">Total Income</p>
+                    <p className="mt-2 text-lg sm:text-2xl md:text-3xl font-display font-bold text-black">
                         {loading ? "..." : `₹${metrics.totalRevenue.toLocaleString()}`}
                     </p>
                 </div>
 
                 {/* Expenses Card */}
-                <div className="bg-[#4c616c]/[0.08] border border-[#4c616c]/20 rounded-xl p-8 group hover:translate-y-[-2px] hover:shadow-[0_24px_48px_0_rgba(76,97,108,0.06)] transition-all duration-300">
+                <div className="bg-[#4c616c]/[0.08] border border-[#4c616c]/20 rounded-xl p-4 md:p-8 group hover:translate-y-[-2px] hover:shadow-[0_24px_48px_0_rgba(76,97,108,0.06)] transition-all duration-300">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-2 bg-[#4c616c]/10 rounded-lg text-[#4c616c]">
                             <CreditCard className="w-5 h-5" />
                         </div>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#4c616c]/60">Outflow</span>
                     </div>
-                    <p className="text-sm font-medium text-on-surface-variant/80">Total Expenses</p>
-                    <p className="mt-2 text-3xl font-display font-bold text-black">
+                    <p className="text-xs md:text-sm font-medium text-on-surface-variant/80">Total Expenses</p>
+                    <p className="mt-2 text-lg sm:text-2xl md:text-3xl font-display font-bold text-black">
                         {loading ? "..." : `₹${metrics.totalExpenses.toLocaleString()}`}
                     </p>
                 </div>
 
                 {/* Net Profit Card */}
-                <div className="bg-[#4d0505]/[0.08] border border-[#4d0505]/20 rounded-xl p-8 group hover:translate-y-[-2px] hover:shadow-[0_24px_48px_0_rgba(77,5,5,0.06)] transition-all duration-300">
+                <div className="bg-[#4d0505]/[0.08] border border-[#4d0505]/20 rounded-xl p-4 md:p-8 group hover:translate-y-[-2px] hover:shadow-[0_24px_48px_0_rgba(77,5,5,0.06)] transition-all duration-300">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-2 bg-[#4d0505]/10 rounded-lg text-[#4d0505]">
                             <LucidePieChart className="w-5 h-5" />
                         </div>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#4d0505]/60">Earnings</span>
                     </div>
-                    <p className="text-sm font-medium text-on-surface-variant/80">Net Profit</p>
-                    <p className="mt-2 text-3xl font-display font-bold text-black">
+                    <p className="text-xs md:text-sm font-medium text-on-surface-variant/80">Net Profit</p>
+                    <p className="mt-2 text-lg sm:text-2xl md:text-3xl font-display font-bold text-black">
                         {loading ? "..." : `₹${metrics.netProfit.toLocaleString()}`}
                     </p>
                 </div>
 
                 {/* Pending Payments Card */}
-                <div className="bg-[#ba1a1a]/[0.08] border border-[#ba1a1a]/20 rounded-xl p-8 group hover:translate-y-[-2px] hover:shadow-[0_24px_48px_0_rgba(186,26,26,0.06)] transition-all duration-300">
+                <div className="bg-[#ba1a1a]/[0.08] border border-[#ba1a1a]/20 rounded-xl p-4 md:p-8 group hover:translate-y-[-2px] hover:shadow-[0_24px_48px_0_rgba(186,26,26,0.06)] transition-all duration-300">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-2 bg-[#ba1a1a]/10 rounded-lg text-[#ba1a1a]">
                             <Clock className="w-5 h-5" />
                         </div>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#ba1a1a]/60">Alerts</span>
                     </div>
-                    <p className="text-sm font-medium text-on-surface-variant/80">Pending Payments</p>
-                    <p className="mt-2 text-3xl font-display font-bold text-black">
+                    <p className="text-xs md:text-sm font-medium text-on-surface-variant/80">Pending Payments</p>
+                    <p className="mt-2 text-lg sm:text-2xl md:text-3xl font-display font-bold text-black">
                         {loading ? "..." : `₹${metrics.pendingReceivables.toLocaleString()}`}
                     </p>
                 </div>
             </div>
 
             {/* Charts & Analytics Section: Reconfigured Layout */}
-            <div className="space-y-8">
+            <div className="space-y-6 md:space-y-8">
                 {/* Full Width Timeline Chart */}
-                <div className="surface-paper p-8">
-                    <div className="flex items-center justify-between mb-8">
-                        <h2 className="text-2xl font-display font-bold text-black">Income vs Expenses</h2>
+                <div className="surface-paper px-2 py-4 md:p-8 overflow-hidden">
+                    <div className="flex items-center justify-between mb-6 md:mb-8">
+                        <h2 className="text-xl md:text-2xl font-display font-bold text-black">Income vs Expenses</h2>
                         <div className="h-0.5 flex-1 mx-8 bg-outline-variant/10"></div>
                     </div>
                     <div className="h-[400px]">
@@ -267,15 +311,15 @@ export default function DashboardPage() {
 
                 {/* Caterer Activity (col-span-2) and Operational Insights (col-span-1) */}
                 <div className="grid gap-8 lg:grid-cols-3">
-                    <div className="lg:col-span-2 surface-paper p-8 flex flex-col justify-between">
+                    <div className="lg:col-span-2 surface-paper p-4 md:p-8 flex flex-col justify-between overflow-hidden">
                         <div>
                             <div className="flex items-center justify-between mb-6">
-                                <h2 className="text-2xl font-display font-bold text-black">Top Caterers</h2>
+                                <h2 className="text-xl md:text-2xl font-display font-bold text-black">Top Caterers</h2>
                                 <Link href="/caterers" className="text-xs font-bold uppercase tracking-wider text-[#4d0505] hover:text-[#690b0b] hover:underline transition-all flex items-center gap-1.5 cursor-pointer">
                                     View Caterer Details &rarr;
                                 </Link>
                             </div>
-                            <div className="bg-surface-container-low/50 p-6 rounded-xl">
+                            <div className="bg-surface-container-low/50 p-4 md:p-6 rounded-xl overflow-hidden w-full">
                                 <h3 className="text-xs font-bold uppercase tracking-widest text-on-surface-variant/50 mb-4">Top Caterer Distribution</h3>
                                 <CatererSummary dateRange={selectedRange} limit={8} />
                             </div>
@@ -351,8 +395,8 @@ export default function DashboardPage() {
 
             {/* Recent Ledgers & Venue Popularity */}
             <div className="grid gap-8 lg:grid-cols-3">
-                {/* Left Column: Recent Activity Tab Switcher */}
-                <div className="lg:col-span-2 surface-paper p-8 flex flex-col min-h-[500px] overflow-hidden">
+                {/* Left Column: Recent Activity Tab Switcher (Visible on lg and above) */}
+                <div className="hidden lg:flex lg:col-span-2 surface-paper p-8 flex-col min-h-[500px] overflow-hidden w-full">
                     <div className="flex flex-row items-center border-b border-outline-variant/10 pb-4 mb-6 gap-6">
                         <button
                             onClick={() => setActiveTab("bookings")}
@@ -386,14 +430,14 @@ export default function DashboardPage() {
                         </div>
                     </div>
 
-                    <div className="flex-1 overflow-x-auto">
+                    <div className="flex-1 overflow-x-auto custom-scrollbar pb-2">
                         {activeTab === "bookings" ? (
                             recentBookings.length === 0 ? (
                                 <div className="p-12 text-center text-on-surface-variant/40 italic font-medium">
                                     No recent bookings found.
                                 </div>
                             ) : (
-                                <table className="w-full text-left border-collapse">
+                                <table className="w-full text-left border-collapse min-w-[600px] md:min-w-0">
                                     <thead>
                                         <tr className="border-b border-outline-variant/10">
                                             <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40">Date</th>
@@ -443,7 +487,7 @@ export default function DashboardPage() {
                                                         >
                                                             {inc.payment_status === "Done" ? <CheckCircle2 className="w-2.5 h-2.5" /> : 
                                                              inc.payment_status === "Partial Payment" ? <Clock className="w-2.5 h-2.5" /> : <AlertCircle className="w-2.5 h-2.5" />}
-                                                            {inc.payment_status}
+                                                             {inc.payment_status}
                                                         </span>
                                                     </td>
                                                 </tr>
@@ -458,7 +502,7 @@ export default function DashboardPage() {
                                     No recent expenses found.
                                 </div>
                             ) : (
-                                <table className="w-full text-left border-collapse">
+                                <table className="w-full text-left border-collapse min-w-[600px] md:min-w-0">
                                     <thead>
                                         <tr className="border-b border-outline-variant/10">
                                             <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40">Date</th>
@@ -512,9 +556,161 @@ export default function DashboardPage() {
                     </div>
                 </div>
 
+                {/* Mobile View: Stacked Blocks (Visible below lg breakpoint) */}
+                <div className="lg:hidden col-span-1 flex flex-col gap-6 w-full overflow-hidden min-w-0">
+                    {/* Block 1: Recent Bookings */}
+                    <div className="surface-paper p-4 flex flex-col min-h-[300px] overflow-hidden w-full">
+                        <div className="flex flex-row items-center justify-between border-b border-outline-variant/10 pb-4 mb-4">
+                            <h2 className="text-xl font-display font-bold text-black">Recent Bookings</h2>
+                            <Link
+                                href="/income"
+                                className="text-xs font-bold uppercase tracking-wider text-[#4d0505] hover:text-[#690b0b] hover:underline transition-all cursor-pointer"
+                            >
+                                View All &rarr;
+                            </Link>
+                        </div>
+                        <div className="flex-1 overflow-x-auto custom-scrollbar pb-2">
+                            {recentBookings.length === 0 ? (
+                                <div className="p-12 text-center text-on-surface-variant/40 italic font-medium">
+                                    No recent bookings found.
+                                </div>
+                            ) : (
+                                <table className="w-full text-left border-collapse min-w-[600px]">
+                                    <thead>
+                                        <tr className="border-b border-outline-variant/10">
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40">Date</th>
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40">Caterer & Venue</th>
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40 text-right">Booking Amount</th>
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40 text-right">Received</th>
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40 text-right">Balance</th>
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40 text-center">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-outline-variant/5">
+                                        {recentBookings.map((inc) => {
+                                            const pending = inc.booking_amount - inc.amount_received;
+                                            return (
+                                                <tr key={inc.id} className="group hover:bg-surface-container-low/40 transition-all duration-300">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-xs font-medium text-on-surface-variant">
+                                                        {format(new Date(inc.date), "dd MMM yyyy")}
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <div className="flex flex-col">
+                                                            <span className="text-xs font-display font-bold text-on-surface">
+                                                                {inc.caterer || "Unnamed Caterer"}
+                                                            </span>
+                                                            <span className="text-[9px] uppercase font-bold tracking-widest text-on-surface-variant/40 mt-0.5 flex items-center gap-1">
+                                                                <div className="w-0.5 h-0.5 rounded-full bg-[#4d0505]/20"></div>
+                                                                {inc.palace || "Unknown Palace"}
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right text-xs font-bold text-black font-display">
+                                                        ₹{inc.booking_amount.toLocaleString()}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right text-xs font-bold text-success font-display">
+                                                        ₹{inc.amount_received.toLocaleString()}
+                                                    </td>
+                                                    <td className={cn("px-6 py-4 text-right text-xs font-bold font-display", pending > 0 ? "text-error/60" : "text-on-surface-variant/30")}>
+                                                        {pending > 0 ? `₹${pending.toLocaleString()}` : "Settled"}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-center">
+                                                        <span
+                                                            className={cn(
+                                                                "inline-flex items-center gap-1 px-2 py-1 rounded-md text-[8px] font-bold uppercase tracking-[0.1em] border transition-all duration-300",
+                                                                inc.payment_status === "Done" && "bg-success-container/30 text-success border-success/10",
+                                                                inc.payment_status === "Partial Payment" && "bg-secondary-container/30 text-on-secondary-container border-secondary/10",
+                                                                inc.payment_status === "Pending" && "bg-error-container/20 text-error/70 border-error/10"
+                                                            )}
+                                                        >
+                                                            {inc.payment_status === "Done" ? <CheckCircle2 className="w-2.5 h-2.5" /> : 
+                                                             inc.payment_status === "Partial Payment" ? <Clock className="w-2.5 h-2.5" /> : <AlertCircle className="w-2.5 h-2.5" />}
+                                                             {inc.payment_status}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Block 2: Recent Expenses */}
+                    <div className="surface-paper p-4 flex flex-col min-h-[300px] overflow-hidden w-full">
+                        <div className="flex flex-row items-center justify-between border-b border-outline-variant/10 pb-4 mb-4">
+                            <h2 className="text-xl font-display font-bold text-black">Recent Expenses</h2>
+                            <Link
+                                href="/expenses"
+                                className="text-xs font-bold uppercase tracking-wider text-[#4d0505] hover:text-[#690b0b] hover:underline transition-all cursor-pointer"
+                            >
+                                View All &rarr;
+                            </Link>
+                        </div>
+                        <div className="flex-1 overflow-x-auto custom-scrollbar pb-2">
+                            {recentExpenses.length === 0 ? (
+                                <div className="p-12 text-center text-on-surface-variant/40 italic font-medium">
+                                    No recent expenses found.
+                                </div>
+                            ) : (
+                                <table className="w-full text-left border-collapse min-w-[600px]">
+                                    <thead>
+                                        <tr className="border-b border-outline-variant/10">
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40">Date</th>
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40">Caterer & Venue</th>
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40 text-right">Labour</th>
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40 text-right">Transport</th>
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40 text-right">Total Expenses</th>
+                                            <th className="px-6 py-4 text-[10px] font-display font-bold uppercase tracking-[0.2em] text-on-surface-variant/40">Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-outline-variant/5">
+                                        {recentExpenses.map((exp) => {
+                                            const total = (exp.labour_cost || 0) + (exp.transport_cost || 0);
+                                            return (
+                                                <tr key={exp.id} className="group hover:bg-surface-container-low/40 transition-all duration-300">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-xs font-medium text-on-surface-variant">
+                                                        {format(new Date(exp.date), "dd MMM yyyy")}
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <div className="flex flex-col">
+                                                            <span className="text-xs font-display font-bold text-on-surface">
+                                                                {exp.caterer || "Unnamed Caterer"}
+                                                            </span>
+                                                            <span className="text-[9px] uppercase font-bold tracking-widest text-on-surface-variant/40 mt-0.5 flex items-center gap-1">
+                                                                <div className="w-0.5 h-0.5 rounded-full bg-[#4d0505]/20"></div>
+                                                                {exp.palace || "Unknown Palace"}
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right text-xs font-bold text-on-surface-variant/70 font-display">
+                                                        {exp.labour_cost > 0 ? `₹${exp.labour_cost.toLocaleString()}` : "-"}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right text-xs font-bold text-on-surface-variant/70 font-display">
+                                                        {exp.transport_cost > 0 ? `₹${exp.transport_cost.toLocaleString()}` : "-"}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right text-xs font-bold text-black font-display">
+                                                        ₹{total.toLocaleString()}
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <span className="text-[10px] font-medium text-on-surface-variant/40 max-w-[150px] truncate block italic" title={exp.description || ""}>
+                                                            {exp.description || "No notes"}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
                 {/* Right Column: Expense Allocation Donut Chart */}
-                <div className="surface-paper p-8 flex flex-col min-h-[500px]">
-                    <h2 className="text-2xl font-display font-bold text-black mb-2">Expense Allocation</h2>
+                <div className="surface-paper p-4 md:p-8 flex flex-col min-h-[400px] md:min-h-[500px] overflow-hidden w-full min-w-0">
+                    <h2 className="text-xl md:text-2xl font-display font-bold text-black mb-2">Expense Allocation</h2>
                     <p className="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant/40 mb-6">Outflow Distribution</p>
 
                     <div className="flex-1 flex flex-col justify-between">
@@ -531,8 +727,8 @@ export default function DashboardPage() {
                                                 data={expenseAllocation}
                                                 cx="50%"
                                                 cy="50%"
-                                                innerRadius={70}
-                                                outerRadius={105}
+                                                innerRadius={isMobile ? 50 : 70}
+                                                outerRadius={isMobile ? 75 : 105}
                                                 paddingAngle={4}
                                                 dataKey="value"
                                                 onMouseEnter={(_, index) => setExpenseActiveIndex(index)}
@@ -582,15 +778,15 @@ export default function DashboardPage() {
             </div>
 
             {/* Partner Wise Contribution Section */}
-            <div className="surface-paper p-8">
+            <div className="surface-paper p-4 md:p-8 overflow-hidden w-full min-w-0">
                 <div className="flex items-center justify-between mb-8">
                     <h2 className="text-2xl font-display font-bold text-black">Partner Wise Contribution</h2>
                     <div className="h-0.5 flex-1 mx-8 bg-outline-variant/10"></div>
                 </div>
 
-                <div className="grid gap-8 lg:grid-cols-5 items-center">
-                    {/* Left side: Table */}
-                    <div className="lg:col-span-3 overflow-x-auto bg-surface-container-low/30 rounded-xl border border-outline-variant/5">
+                <div className="grid gap-6 md:gap-8 lg:grid-cols-5 items-center w-full overflow-hidden min-w-0">
+                    {/* Left side: Table (Visible on lg and above) */}
+                    <div className="hidden lg:block lg:col-span-3 overflow-x-auto bg-surface-container-low/30 rounded-xl border border-outline-variant/5 w-full min-w-0">
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="border-b border-outline-variant/10">
@@ -634,8 +830,39 @@ export default function DashboardPage() {
                         </table>
                     </div>
 
+                    {/* Mobile Stacked Rows (Visible below lg breakpoint) */}
+                    <div className="lg:hidden col-span-1 flex flex-col gap-3 w-full">
+                        {partnerContributions.map((partner, index) => (
+                            <div key={partner.id} className="bg-surface-container-low/40 p-4 rounded-xl border border-outline-variant/5 flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <div 
+                                        className="w-2.5 h-2.5 rounded-full hover:scale-110 transition-all duration-300" 
+                                        style={{ backgroundColor: PARTNER_COLORS[index % PARTNER_COLORS.length] }}
+                                    />
+                                    <span className="text-xs font-bold text-on-surface">{partner.name}</span>
+                                </div>
+                                <div className="flex flex-col items-end gap-0.5">
+                                    <span className="text-xs font-bold text-black font-display">
+                                        ₹{partner.total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                    </span>
+                                    <span className="text-[10px] font-semibold text-on-surface-variant/60">
+                                        {partner.share.toFixed(2)}% share
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+                        {partnerContributions.length > 0 && (
+                            <div className="bg-surface-container-low/80 p-4 rounded-xl border border-outline-variant/10 flex items-center justify-between mt-1">
+                                <span className="text-xs font-display font-bold uppercase tracking-wider text-black">Total Contribution</span>
+                                <span className="text-xs sm:text-sm font-display font-bold text-[#4d0505]">
+                                    ₹{partnerContributions.reduce((sum, p) => sum + p.total, 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+
                     {/* Right side: Recharts Pie Chart */}
-                    <div className="lg:col-span-2 flex flex-col items-center justify-center p-6 bg-surface-container-low/10 rounded-xl border border-outline-variant/5">
+                    <div className="lg:col-span-2 flex flex-col items-center justify-center p-4 md:p-6 bg-surface-container-low/10 rounded-xl border border-outline-variant/5 overflow-hidden w-full min-w-0">
                         <h3 className="text-xs font-bold uppercase tracking-widest text-on-surface-variant/50 mb-4">Partner Share</h3>
                         {partnerContributions.length === 0 ? (
                             <div className="text-center text-on-surface-variant/40 italic py-12">
@@ -649,10 +876,11 @@ export default function DashboardPage() {
                                             data={partnerContributions}
                                             cx="50%"
                                             cy="50%"
-                                            outerRadius={80}
+                                            outerRadius={isMobile ? 75 : 80}
                                             dataKey="total"
                                             nameKey="name"
-                                            label={({ name, percent }) => `${name} (${((percent || 0) * 100).toFixed(1)}%)`}
+                                            label={!isMobile ? ({ name, percent }) => `${name} (${((percent || 0) * 100).toFixed(1)}%)` : renderCustomizedLabel}
+                                            labelLine={!isMobile}
                                         >
                                             {partnerContributions.map((entry, index) => (
                                                 <Cell key={`cell-${index}`} fill={PARTNER_COLORS[index % PARTNER_COLORS.length]} />

@@ -35,17 +35,36 @@ export function Sidebar() {
     return (
         <>
             {/* Mobile menu toggle */}
-            <div className="md:hidden flex items-center justify-between p-3 bg-[#4d0505] border-b border-white/10 w-full z-50 fixed top-0 h-16 shadow-sm">
-                <div className="flex items-center">
-                    <img src="/logo.png" alt="Gill Brothers Crockery Services" className="h-11 w-auto object-contain" />
-                </div>
+            <div className="md:hidden flex items-center justify-between p-3 bg-[#4d0505] border-b border-white/10 w-full z-[60] fixed top-0 h-16 shadow-sm">
+                {/* Left: Animated Staggered Hamburger Button */}
                 <button
                     onClick={() => setIsOpen(!isOpen)}
-                    className="p-2 text-white/80 hover:text-white transition-colors focus:outline-none"
+                    className="p-2 text-white hover:text-white/90 transition-all focus:outline-none flex items-center justify-center h-10 w-10 z-[70]"
                     aria-label="Toggle menu"
                 >
-                    {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                    <div className="w-5 h-4 flex flex-col justify-between items-end">
+                        <span className={cn(
+                            "h-[2px] bg-white rounded-full transition-all duration-300 origin-center",
+                            isOpen ? "w-5 rotate-45 translate-y-[7px]" : "w-5"
+                        )} />
+                        <span className={cn(
+                            "h-[2px] bg-white rounded-full transition-all duration-300",
+                            isOpen ? "w-0 opacity-0" : "w-3.5"
+                        )} />
+                        <span className={cn(
+                            "h-[2px] bg-white rounded-full transition-all duration-300 origin-center",
+                            isOpen ? "w-5 -rotate-45 -translate-y-[7px]" : "w-4.5"
+                        )} />
+                    </div>
                 </button>
+
+                {/* Center: Brand Logo */}
+                <div className="absolute inset-x-0 flex justify-center pointer-events-none">
+                    <img src="/logo.png" alt="Gill Brothers Crockery Services" className="h-11 w-auto object-contain pointer-events-auto" />
+                </div>
+
+                {/* Right: Spacing placeholder to balance layout */}
+                <div className="w-10 h-10 flex-shrink-0" />
             </div>
 
             {/* Sidebar Overlay (Mobile) */}
@@ -62,7 +81,7 @@ export function Sidebar() {
                 "md:relative md:translate-x-0 md:bg-[#faf8f5]",
                 isOpen ? "translate-x-0" : "-translate-x-full"
             )}>
-                {/* Brand Section: Framed in Brand Maroon to match the logo background */}
+                {/* Desktop Brand Section: Framed in Brand Maroon to match the logo background */}
                 <div className="flex h-auto items-center justify-center py-8 px-8 hidden md:flex bg-[#4d0505] border-b border-white/5">
                     <img src="/logo.png" alt="Gill Brothers Crockery Services" className="h-[70px] w-auto object-contain" />
                 </div>
@@ -96,7 +115,7 @@ export function Sidebar() {
                     })}
                 </nav>
 
-                {/* Footer / Account Section */}
+                {/* Footer / Account Section: Visible on both mobile and desktop */}
                 <div className="p-6 bg-[#f5f1ea] border-t border-[#e9e4db] mt-auto">
                     <div className="flex items-center justify-between bg-white p-4 rounded-xl border border-[#e9e4db]/60 shadow-[0_4px_12px_rgba(0,0,0,0.02)] hover:border-[#e9e4db] transition-all duration-300">
                         <div className="flex items-center">

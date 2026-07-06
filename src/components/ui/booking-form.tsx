@@ -116,19 +116,19 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
         }
     };
 
-    const inputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg px-4 py-3 text-on-surface font-medium placeholder:text-on-surface-variant/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
-    const labelClasses = "block text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-[0.1em] mb-2 px-1";
+    const inputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg px-3.5 md:px-4 py-2.5 md:py-3 text-sm md:text-base text-on-surface font-medium placeholder:text-on-surface-variant/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
+    const labelClasses = "block text-[10px] sm:text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-[0.1em] mb-1.5 sm:mb-2 px-1";
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-12 max-w-5xl">
+        <form onSubmit={handleSubmit} className="space-y-8 sm:space-y-12 max-w-5xl">
             {/* EVENT & INCOME DETAILS: Editorial Grid */}
-            <div className="space-y-8">
-                <div className="flex items-center gap-6">
-                    <h3 className="text-xl font-display font-bold text-primary">Event & Income Details</h3>
+            <div className="space-y-6 sm:space-y-8">
+                <div className="flex items-center gap-4 sm:gap-6">
+                    <h3 className="text-lg sm:text-xl font-display font-bold text-primary">Event & Income Details</h3>
                     <div className="h-[2px] flex-1 bg-outline-variant/5"></div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
                     {/* Date */}
                     <div className="space-y-1.5">
                         <label className={labelClasses}>
@@ -300,29 +300,29 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
             </div>
 
             {/* EXPENSES DETAILS: Tonal Sub-section */}
-            <div className="bg-surface-container-low/40 p-8 rounded-2xl border border-outline-variant/10 space-y-6">
-                <div className="flex items-center justify-between">
+            <div className="bg-surface-container-low/40 p-5 sm:p-8 rounded-xl sm:rounded-2xl border border-outline-variant/10 space-y-4 sm:space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h3 className="text-lg font-display font-bold text-primary">Additional Expenses</h3>
-                        <p className="text-[11px] text-on-surface-variant/60 font-medium">Add any extra costs for this event (optional)</p>
+                        <h3 className="text-base sm:text-lg font-display font-bold text-primary">Additional Expenses</h3>
+                        <p className="text-[10px] sm:text-[11px] text-on-surface-variant/60 font-medium">Add any extra costs for this event (optional)</p>
                     </div>
                     <button
                         type="button"
                         onClick={addExpense}
-                        className="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary text-xs font-bold uppercase tracking-widest rounded-lg hover:shadow-lg hover:shadow-primary/20 transition-all duration-300"
+                        className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary text-xs font-bold uppercase tracking-widest rounded-lg hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 w-full sm:w-auto"
                     >
                         <Plus className="w-4 h-4" /> Add Expense
                     </button>
                 </div>
                 
                 {expenses.length === 0 ? (
-                    <div className="text-center py-12 border-2 border-dashed border-outline-variant/20 rounded-xl">
+                    <div className="text-center py-8 sm:py-12 border-2 border-dashed border-outline-variant/20 rounded-xl">
                         <p className="text-sm text-on-surface-variant font-medium italic opacity-40">No extra expenses added yet.</p>
                     </div>
                 ) : (
                     <div className="space-y-4">
                         {expenses.map((expense) => (
-                            <div key={expense.id} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/5 shadow-sm group hover:border-primary/10 transition-all duration-300">
+                            <div key={expense.id} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end bg-surface-container-lowest p-4 sm:p-6 rounded-xl border border-outline-variant/5 shadow-sm group hover:border-primary/10 transition-all duration-300">
                                 <div className="md:col-span-3">
                                     <label className={labelClasses}>Category</label>
                                     <select
@@ -374,17 +374,17 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
             </div>
 
             {/* Submission Section */}
-            <div className="pt-4 flex flex-col md:flex-row md:items-center justify-between gap-6 border-t border-outline-variant/10">
+            <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 border-t border-outline-variant/10">
                 <div className="flex-1">
                     <p className="text-xs text-on-surface-variant/40 font-medium leading-relaxed max-w-sm">
                         Please review the details before saving.
                     </p>
                 </div>
-                <div className="flex gap-4">
+                <div className="w-full sm:w-auto">
                     <button
                         type="submit"
                         disabled={loading}
-                        className="btn-primary min-w-[220px] shadow-lg shadow-primary/20 relative overflow-hidden group"
+                        className="btn-primary w-full sm:w-auto sm:min-w-[220px] shadow-lg shadow-primary/20 relative overflow-hidden group"
                     >
                         <span className={cn("transition-all duration-300", loading ? "opacity-0 invisible" : "opacity-100 visible")}>
                             Save Booking

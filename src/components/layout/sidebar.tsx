@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { 
     LayoutDashboard, 
-    Receipt, 
     TrendingUp, 
     TrendingDown, 
     Users, 
@@ -20,7 +19,6 @@ import { logout } from "@/app/login/actions";
 
 const navigation = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { name: "Bookings", href: "/bookings", icon: Receipt },
     { name: "Income", href: "/income", icon: TrendingUp },
     { name: "Expenses", href: "/expenses", icon: TrendingDown },
     { name: "Caterers", href: "/caterers", icon: UtensilsCrossed },

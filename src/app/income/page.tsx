@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { IncomeList } from "@/components/ui/income-list";
 import { DateFilter, DateRange } from "@/components/ui/date-filter";
-import { FileText, Calendar, Hash, IndianRupee, Clock, Search, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { FileText, Calendar, Hash, IndianRupee, Clock, Search, X, ChevronLeft, ChevronRight, Plus, ReceiptText } from "lucide-react";
+import { BookingForm } from "@/components/ui/booking-form";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ export default function IncomePage() {
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(20);
     const [totalRecords, setTotalRecords] = useState(0);
+    const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
     // Reset pagination when search query or date range changes
     useEffect(() => {
@@ -79,8 +81,16 @@ export default function IncomePage() {
                         All income from bookings and events.
                     </p>
                 </div>
-                <div className="flex-shrink-0">
-                    <DateFilter selectedRange={selectedRange} onChange={setSelectedRange} />
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 flex-shrink-0 w-full md:w-auto">
+                    <button
+                        onClick={() => setIsBookingModalOpen(true)}
+                        className="btn-primary py-2 px-4 text-[10px] sm:text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg shadow-primary/15 hover:shadow-primary/25 transition-all duration-300 w-full sm:w-auto shrink-0"
+                    >
+                        <Plus className="w-4 h-4" /> Record New Booking
+                    </button>
+                    <div className="flex-shrink-0">
+                        <DateFilter selectedRange={selectedRange} onChange={setSelectedRange} />
+                    </div>
                 </div>
             </div>
 
@@ -249,6 +259,47 @@ export default function IncomePage() {
                     The Digital Curator &bull; Financial Excellence
                 </p>
             </div>
+
+            {/* BOOKING MODAL */}
+            {isBookingModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-10 overflow-y-auto custom-scrollbar">
+                    {/* Backdrop */}
+                    <div 
+                        className="fixed inset-0 bg-[#4d0505]/10 backdrop-blur-md transition-opacity duration-500" 
+                        onClick={() => setIsBookingModalOpen(false)} 
+                    />
+                    
+                    {/* Modal Content Card */}
+                    <div className="relative bg-surface-container-lowest border border-outline-variant/10 rounded-2xl shadow-[0_32px_64px_rgba(77,5,5,0.08)] w-full max-w-4xl overflow-hidden scale-in animate-in duration-300 slide-in-from-bottom-4 flex flex-col max-h-[90vh]">
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-outline-variant/5 bg-primary/5 shrink-0">
+                            <div>
+                                <h3 className="text-lg font-display font-bold text-primary flex items-center gap-2.5">
+                                    <ReceiptText className="w-5 h-5 opacity-40 text-primary" />
+                                    New Booking Registration
+                                </h3>
+                                <p className="text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-widest mt-0.5">Event details & Financial mapping</p>
+                            </div>
+                            <button 
+                                onClick={() => setIsBookingModalOpen(false)}
+                                className="p-2 text-on-surface-variant/40 hover:text-primary hover:bg-primary/5 transition-all duration-300 rounded-xl"
+                            >
+                                <X className="w-6 h-6" />
+                            </button>
+                        </div>
+                        
+                        {/* Scrollable Form Body */}
+                        <div className="flex-1 overflow-y-auto p-6 sm:p-8 custom-scrollbar">
+                            <BookingForm 
+                                onSuccess={() => {
+                                    setIsBookingModalOpen(false);
+                                    setRefreshList(prev => prev + 1);
+                                }} 
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

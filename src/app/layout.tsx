@@ -40,8 +40,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
-      <body className="bg-surface text-on-surface flex h-screen overflow-hidden antialiased font-body">
+    <html lang="en" className={`${inter.variable} ${manrope.variable}`} suppressHydrationWarning>
+      <body className="bg-surface text-on-surface flex h-screen overflow-hidden antialiased font-body" suppressHydrationWarning>
         <ClientLayout>{children}</ClientLayout>
         <Toaster theme="light" position="top-right" richColors />
         <PwaRegister />

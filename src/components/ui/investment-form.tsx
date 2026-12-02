@@ -83,7 +83,9 @@ export function InvestmentForm({ editId, onSuccess }: { editId?: string | null; 
         }
     };
 
-    const inputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg px-4 py-3 text-on-surface font-medium placeholder:text-on-surface-variant/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
+    const baseInputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg py-3 text-on-surface font-medium placeholder:text-on-surface-variant/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
+    const inputClasses = `${baseInputClasses} px-4`;
+    const currencyInputClasses = `${baseInputClasses} pl-11 pr-4`;
     const labelClasses = "block text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-[0.1em] mb-2 px-1";
 
     return (
@@ -134,7 +136,9 @@ export function InvestmentForm({ editId, onSuccess }: { editId?: string | null; 
                         Amount
                     </label>
                     <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary font-bold">₹</span>
+                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+                            <span className="text-primary font-bold select-none">₹</span>
+                        </div>
                         <input
                             type="number"
                             required
@@ -143,7 +147,7 @@ export function InvestmentForm({ editId, onSuccess }: { editId?: string | null; 
                             placeholder="0.00"
                             value={formData.amount}
                             onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                            className={cn(inputClasses, "pl-10 font-display font-bold text-lg")}
+                            className={cn(currencyInputClasses, "font-display font-bold text-lg")}
                         />
                     </div>
                 </div>

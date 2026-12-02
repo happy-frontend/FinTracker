@@ -116,7 +116,9 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
         }
     };
 
-    const inputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg px-3.5 md:px-4 py-2.5 md:py-3 text-sm md:text-base text-on-surface font-medium placeholder:text-on-surface-variant/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
+    const baseInputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg py-2.5 md:py-3 text-sm md:text-base text-on-surface font-medium placeholder:text-on-surface-variant/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
+    const inputClasses = `${baseInputClasses} px-3.5 md:px-4`;
+    const currencyInputClasses = `${baseInputClasses} pl-10 md:pl-11 pr-3.5 md:pr-4`;
     const labelClasses = "block text-[10px] sm:text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-[0.1em] mb-1.5 sm:mb-2 px-1";
 
     return (
@@ -181,7 +183,9 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
                     <div className="space-y-1.5">
                         <label className={labelClasses}>Booking Amount</label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary font-bold">₹</span>
+                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 md:pl-4">
+                                <span className="text-primary font-bold select-none">₹</span>
+                            </div>
                             <input
                                 type="number"
                                 required
@@ -190,7 +194,7 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
                                 placeholder="0.00"
                                 value={formData.bookingAmount}
                                 onChange={(e) => setFormData({ ...formData, bookingAmount: e.target.value })}
-                                className={cn(inputClasses, "pl-10 border-primary/20 bg-primary/5 text-primary text-lg font-display font-bold")}
+                                className={cn(currencyInputClasses, "border-primary/20 bg-primary/5 text-primary text-lg font-display font-bold")}
                             />
                         </div>
                     </div>
@@ -215,7 +219,9 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
                     <div className="space-y-1.5">
                         <label className={labelClasses}>Amount Received</label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant font-bold">₹</span>
+                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 md:pl-4">
+                                <span className="text-on-surface-variant font-bold select-none">₹</span>
+                            </div>
                             <input
                                 type="number"
                                 required
@@ -235,7 +241,7 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
                                     }
                                     setFormData({ ...formData, amountReceived: val, paymentStatus: status });
                                 }}
-                                className={cn(inputClasses, "pl-10 font-bold")}
+                                className={cn(currencyInputClasses, "font-bold")}
                             />
                         </div>
                     </div>
@@ -247,7 +253,9 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
                             Labour Cost
                         </label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant font-bold">₹</span>
+                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 md:pl-4">
+                                <span className="text-on-surface-variant font-bold select-none">₹</span>
+                            </div>
                             <input
                                 type="number"
                                 min="0"
@@ -255,7 +263,7 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
                                 placeholder="0.00"
                                 value={formData.labourCost}
                                 onChange={(e) => setFormData({ ...formData, labourCost: e.target.value })}
-                                className={cn(inputClasses, "pl-10")}
+                                className={currencyInputClasses}
                             />
                         </div>
                     </div>
@@ -267,7 +275,9 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
                             Transport Cost
                         </label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant font-bold">₹</span>
+                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 md:pl-4">
+                                <span className="text-on-surface-variant font-bold select-none">₹</span>
+                            </div>
                             <input
                                 type="number"
                                 min="0"
@@ -275,7 +285,7 @@ export function BookingForm({ onSuccess }: { onSuccess?: () => void }) {
                                 placeholder="0.00"
                                 value={formData.transport}
                                 onChange={(e) => setFormData({ ...formData, transport: e.target.value })}
-                                className={cn(inputClasses, "pl-10")}
+                                className={currencyInputClasses}
                             />
                         </div>
                     </div>

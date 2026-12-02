@@ -37,7 +37,9 @@ export function RegisterPartnerForm({ onSuccess }: { onSuccess?: () => void }) {
         }
     };
 
-    const inputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg px-4 py-3 text-on-surface font-medium placeholder:text-on-surface-variant/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
+    const baseInputClasses = "w-full bg-surface-container-low border border-outline-variant/10 rounded-lg py-3 text-on-surface font-medium placeholder:text-on-surface-variant/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300";
+    const inputClasses = `${baseInputClasses} px-4`;
+    const percentInputClasses = `${baseInputClasses} pl-4 pr-12`;
     const labelClasses = "block text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-[0.1em] mb-2 px-1";
 
     return (
@@ -75,9 +77,11 @@ export function RegisterPartnerForm({ onSuccess }: { onSuccess?: () => void }) {
                             placeholder="0.0"
                             value={formData.profitSharePercentage}
                             onChange={(e) => setFormData({ ...formData, profitSharePercentage: e.target.value })}
-                            className={cn(inputClasses, "pr-12 font-display font-bold")}
+                            className={cn(percentInputClasses, "font-display font-bold")}
                         />
-                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/40 font-bold">%</span>
+                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4">
+                            <span className="text-on-surface-variant/40 font-bold select-none">%</span>
+                        </div>
                     </div>
                 </div>
             </div>
